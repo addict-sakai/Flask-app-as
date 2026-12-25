@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style_exp_app.css') }}">
   <!-- flatpickr -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="/static/app_hide.js"></script>
 </head>
 
 <body data-apply-mode="exp">
@@ -109,7 +110,7 @@
           </div>
 
           <div class="field-group">
-            <label class="field-label">体重（kg）</label>
+            <label class="field-label required">体重（kg）「安全管理の為正確な数値を入力してください。」</label>
             <input type="text" class="field-input" id="weight" name="weight" inputmode="decimal">
           </div>
 

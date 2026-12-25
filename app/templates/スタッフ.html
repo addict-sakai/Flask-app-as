@@ -6,6 +6,7 @@
   <title>スタッフ管理画面</title>
     <link rel="stylesheet" href="../static/style_common.css">
   <link rel="stylesheet" href="../static/style_staff_manage.css" />
+<script src="/static/app_hide.js"></script>
 </head>
 <body>
 
@@ -14,7 +15,7 @@
       <a href="/" class="back-btn">← トップ</a>
     </div>
     <div class="global-header-center">
-      <span class="page-name">スタッフ管理画面</span>
+      <span class="page-name">スタッフ管理</span>
     </div>
     <div class="global-header-right"></div>
   </header>
@@ -24,13 +25,16 @@
     <!-- ── サイドバー ── -->
     <aside class="staff-sidebar">
       <nav class="staff-sidebar-nav">
-        <a href="/apply_info"         class="staff-nav-item">👤<span>個人情報管理</span></a>
-        <a href="/apply_cont_info"    class="staff-nav-item">📋<span>請負管理</span></a>
-        <a href="/apply_io_info"      class="staff-nav-item">⛰<span>入下山管理</span></a>
-        <a href="/apply_tour_status"  class="staff-nav-item">🗓<span>ツアー状況</span></a>
-        <a href="/apply_exp_resv"     class="staff-nav-item">🪂<span>体験管理</span></a>
-        <a href="/apply_exp_status"   class="staff-nav-item">📊<span>体験状況</span></a>
-        <a href="/apply_info?view=qr" class="staff-nav-item">🪪<span>QRカード作成</span></a>
+        <button type="button" id="navApplyBtn" class="staff-nav-item staff-nav-btn">📝<span>申請</span><span class="nav-badge" id="navApplyBadge">—</span></button>
+        <button type="button" id="navExpiryBtn" class="staff-nav-item staff-nav-btn">⏰<span>期限</span><span class="nav-badge" id="navExpiryBadge">—</span></button>
+        <button type="button" class="staff-nav-item staff-nav-btn" data-embed-url="/apply_info">👤<span>個人情報</span></button>
+        <button type="button" class="staff-nav-item staff-nav-btn" data-embed-url="/apply_io_info">⛰<span>入下山</span></button>
+        <button type="button" class="staff-nav-item staff-nav-btn" data-embed-url="/apply_tour_status">🗓<span>ツアー状況</span></button>
+        <button type="button" class="staff-nav-item staff-nav-btn" data-embed-url="/apply_exp_resv">🪂<span>体験予約</span></button>
+        <button type="button" class="staff-nav-item staff-nav-btn" data-embed-url="/apply_exp_status">📊<span>体験状況</span></button>
+        <button type="button" class="staff-nav-item staff-nav-btn" data-embed-url="/apply_news">📢<span>お知らせ</span></button>
+        <button type="button" class="staff-nav-item staff-nav-btn" data-embed-url="/apply_gcal">📅<span>カレンダー</span></button>
+        <button type="button" class="staff-nav-item staff-nav-btn" data-embed-url="/apply_info?view=qr">🪪<span>QRカード</span></button>
         <a href="/apply_config"       class="staff-nav-item">⚙️<span>設定管理</span></a>
       </nav>
     </aside>
@@ -39,53 +43,42 @@
     <div class="main-wrapper">
       <main class="main-content">
 
-        <!-- ── 上部：申請バナー2個 ── -->
-        <div class="banner-row">
+        <!-- ── ダッシュボード表示（カレンダー・各種申請/更新・期限アラート詳細） ── -->
+        <div id="dashboardView" class="dashboard-view">
 
-          <!-- 各種申請/更新 -->
-          <div class="info-banner" id="applyBanner">
-            <div class="banner-body" id="applyBannerBtn">
-              <span class="banner-label">各種申請/更新</span>
-              <span class="banner-status" id="applyBannerStatus">—</span>
+          <!-- ── サイドバー「各種申請/更新」「期限前/期限切れ」クリック時の詳細エリア ── -->
+          <div id="bannerDetail" class="banner-detail-wrap" style="display:none;"></div>
+
+          <!-- ── カレンダー（サイドバー「カレンダー」クリックで表示） ── -->
+          <div class="calendar-card" id="calendarCard" style="display:none;">
+            <div class="calendar-nav">
+              <button class="cal-nav-btn" id="calPrev">◀ 前月</button>
+              <span class="cal-month-label" id="calMonthLabel"></span>
+              <button class="cal-nav-btn" id="calNext">翌月 ▶</button>
+            </div>
+            <div class="calendar-grid-wrap">
+              <div class="calendar-dow-row">
+                <div class="cal-dow sun">日</div>
+                <div class="cal-dow">月</div>
+                <div class="cal-dow">火</div>
+                <div class="cal-dow">水</div>
+                <div class="cal-dow">木</div>
+                <div class="cal-dow">金</div>
+                <div class="cal-dow sat">土</div>
+              </div>
+              <div class="calendar-cells" id="calendarCells"></div>
             </div>
           </div>
 
-          <!-- 期限前/期限切れ -->
-          <div class="info-banner" id="expiryBanner">
-            <div class="banner-body" id="expiryBannerBtn">
-              <span class="banner-label">フライヤー各種期限前/期限切れ</span>
-              <span class="banner-status" id="expiryBannerStatus">—</span>
-            </div>
-          </div>
+          <!-- ── カレンダー日付クリック詳細 ── -->
+          <div id="calDetail" class="cal-detail-wrap" style="display:none;"></div>
 
+        </div><!-- /#dashboardView -->
+
+        <!-- ── サイドバー各項目 埋め込み表示（共通iframe） ── -->
+        <div id="embedWrap" class="embed-view-wrap" style="display:none;">
+          <iframe id="embedFrame" class="embed-view-iframe" title="埋め込み表示"></iframe>
         </div>
-
-        <!-- ── バナークリック時の詳細エリア ── -->
-        <div id="bannerDetail" class="banner-detail-wrap" style="display:none;"></div>
-
-        <!-- ── カレンダー ── -->
-        <div class="calendar-card">
-          <div class="calendar-nav">
-            <button class="cal-nav-btn" id="calPrev">◀ 前月</button>
-            <span class="cal-month-label" id="calMonthLabel"></span>
-            <button class="cal-nav-btn" id="calNext">翌月 ▶</button>
-          </div>
-          <div class="calendar-grid-wrap">
-            <div class="calendar-dow-row">
-              <div class="cal-dow sun">日</div>
-              <div class="cal-dow">月</div>
-              <div class="cal-dow">火</div>
-              <div class="cal-dow">水</div>
-              <div class="cal-dow">木</div>
-              <div class="cal-dow">金</div>
-              <div class="cal-dow sat">土</div>
-            </div>
-            <div class="calendar-cells" id="calendarCells"></div>
-          </div>
-        </div>
-
-        <!-- ── カレンダー日付クリック詳細 ── -->
-        <div id="calDetail" class="cal-detail-wrap" style="display:none;"></div>
 
       </main>
     </div>

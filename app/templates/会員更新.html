@@ -25,6 +25,7 @@
     }
     .current-course-name.hidden { display: none; }
   </style>
+<script src="/static/app_hide.js"></script>
 </head>
 <body>
 
@@ -179,8 +180,7 @@
             </div>
           <!-- コース変更注意事項 -->
           <div class="course-notes">
-            <p class="course-note">※　年会員の更新は期限日の2ヶ月前から申請できます。（新規の場合はいつでも可能です）</p>
-            <p class="course-note">※　冬季限定会員の申請は冬季開始日の1ヶ月前から申請できます。（冬季開始日までは現在のコースになります）</p>
+            <p class="course-note">※　年会員の更新は期限月の2ヶ月前の1日から申請できます。（新規の場合はいつでも可能です）</p>
             <p class="course-note">※　スクールの更新/変更はいつでも可能です。</p>
             <p class="course-note">※　ビジター以外全て、入金の確認が出来た日が申込日となります。</p>
             <p class="course-note">※　コース変更はスタッフ確認後に反映されます。申請中も現在のコースが維持されます。</p>
@@ -284,8 +284,8 @@
               </select>
             </div>
             <div class="field-group">
-              <label class="field-label">リパック日（年月）<span id="repackExpiredBadge" class="expired-badge hidden">　期限切れ</span></label>
-              <input type="month" id="repack_date" name="repack_date" class="field-input">
+              <label class="field-label required">リパック日（年月）<span id="repackExpiredBadge" class="expired-badge hidden">　期限切れ</span></label>
+              <input type="date" id="repack_date" name="repack_date" class="field-input">
             </div>
 
             <!-- 登録期限の下に移動 -->

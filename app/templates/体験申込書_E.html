@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style_exp_app.css') }}">
   <!-- flatpickr -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="/static/app_hide.js"></script>
 </head>
 
 <body data-apply-mode="exp_e">
@@ -86,7 +87,7 @@
           </div>
 
           <div class="field-group">
-            <label class="field-label">Weight (kg)</label>
+            <label class="field-label required">Weight (kg) [For safety reasons, please provide accurate information.]</label>
             <input type="text" class="field-input" id="weight" name="weight" inputmode="decimal" placeholder="e.g. 65">
           </div>
 

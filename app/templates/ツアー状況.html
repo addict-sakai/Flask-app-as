@@ -13,12 +13,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ツアー状況</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style_tour_status.css') }}" />
+<script src="/static/app_hide.js"></script>
 </head>
 <body class="ts-page">
 
   <!-- ══ ヘッダー ══ -->
   <header class="ts-header">
-    <a href="/apply_staff_manage" class="ts-back-btn">← 管理</a>
+    <!-- <a href="/apply_staff_manage" class="ts-back-btn">← 管理</a> -->
     <h1 class="ts-title">ツアー受入状況</h1>
     <div style="width:80px;"></div>
   </header>
@@ -472,7 +473,7 @@
     const period = (b.flight_date_from && b.flight_date_to)
       ? `${b.flight_date_from} ～ ${b.flight_date_to}` : "—";
     $("mailSubject").value =
-      `【Mt.FUJI PARAGLIDING】ツアー申込承認のご連絡（${b.booking_no||""}）`;
+      `【FUJIYAMAPGS】ツアー申込承認のご連絡（${b.booking_no||""}）`;
     $("mailBody").value =
       `${b.school_name||""} 御中\n\n` +
       `この度はツアー申込をいただきありがとうございます。\n\n` +
@@ -480,7 +481,7 @@
       `申込番号：${b.booking_no||""}\n` +
       `フライト期間：${period}\n\n` +
       `当日はスタッフまでお声がけください。\n\n` +
-      `Mt.FUJI PARAGLIDING スタッフ`;
+      `FUJIYAMAPGS スタッフ`;
 
     $("mailOverlay").style.display = "flex";
   }

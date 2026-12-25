@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style_info.css') }}">
   <!-- QRコード生成ライブラリ -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="/static/app_hide.js"></script>
 </head>
 <body>
 <main class="main">
@@ -25,7 +26,7 @@
     <div class="list-fixed-area">
       <div class="page-header">
         <div class="page-header-left">
-          <a href="/apply_staff_manage" class="btn btn-ghost top-btn"><span class="icon">←</span>管理</a>
+          <!-- <a href="/apply_staff_manage" class="btn btn-ghost top-btn"><span class="icon">←</span>管理</a> -->
         </div>
         <h1 class="page-title">個人情報一覧</h1>
         <div class="page-header-right">
@@ -124,9 +125,9 @@
       <!-- ── サイドバー ── -->
       <aside class="edit-sidebar">
         <nav class="edit-sidebar-nav">
-          <a href="/apply_staff_manage" class="sidebar-item" id="hmToMenu">
+          <!-- <a href="/apply_staff_manage" class="sidebar-item" id="hmToMenu">
             <span class="sidebar-item-icon">←</span>管理メニュー
-          </a>
+          </a> -->
           <button type="button" class="sidebar-item" id="hmBackToList">
             <span class="sidebar-item-icon">☰</span>一覧に戻る
           </button>
@@ -475,7 +476,7 @@
             </div>
             <div class="field-group">
               <label class="field-label">リパック日</label>
-              <input type="month" class="field-input" id="f_repack_date">
+              <input type="date" class="field-input" id="f_repack_date">
             </div>
           </div>
         </div>
@@ -617,7 +618,7 @@
 
 
   <!-- ══════════════════════════════════════
-       QRカード一括作成ビュー
+       QRカード作成ビュー
   ══════════════════════════════════════ -->
   <div class="view" id="view-qr-list">
 
@@ -625,10 +626,10 @@
     <div class="list-fixed-area">
       <div class="page-header">
         <div class="page-header-left">
-          <a href="/apply_staff_manage" class="btn btn-ghost top-btn"><span class="icon">←</span>管理</a>
+          <!-- <a href="/apply_staff_manage" class="btn btn-ghost top-btn"><span class="icon">←</span>管理</a> -->
           <button class="btn btn-primary" id="qrCardBackPrintBtn" style="margin-left:8px;">🖨️ QRカード裏面印刷</button>
         </div>
-        <h1 class="page-title">QRカード一括作成</h1>
+        <h1 class="page-title">QRカード作成</h1>
         <div class="page-header-right">
           <button class="btn btn-primary" id="qrBulkPrintBtn">🪪 選択した全員を印刷</button>
         </div>
