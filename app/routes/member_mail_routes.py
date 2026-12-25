@@ -274,7 +274,8 @@ def get_expiry_alerts():
         remain = (expire_dt - today).days
 
         # 通知期間の判定
-        if course.member_type == "年会員" and remain > 60:
+        m0 = expire_dt.year * 12 + expire_dt.month - 3  # 期限月の2ヶ月前
+        if course.member_type == "年会員" and today < date(m0 // 12, m0 % 12 + 1, 1):
             continue
         if course.member_type == "冬季会員" and remain > 14:
             continue

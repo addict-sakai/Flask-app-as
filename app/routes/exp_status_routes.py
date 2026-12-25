@@ -1,6 +1,6 @@
 """
 exp_status_routes.py  –  体験状況確認・編集ページ ルート & API
-Mt.FUJI PARAGLIDING / FujipSystem
+FUJIYAMAPGS / FujipSystem
 
 Blueprint名: exp_status
 URLプレフィックス: なし

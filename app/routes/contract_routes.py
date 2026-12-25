@@ -1,6 +1,6 @@
 """
 contract_routes.py  –  請負日報 Flask ルート
-Mt.FUJI PARAGLIDING / FujipSystem
+FUJIYAMAPGS / FujipSystem
 """
 
 from flask import Blueprint, render_template, request, jsonify

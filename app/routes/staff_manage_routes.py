@@ -541,11 +541,8 @@ def _get_expiry_alerts():
 
                 if mtype in ("年会員", "スクール"):
                     # 開始日から1年後
-                    try:
-                        exp_date = start_date.replace(year=start_date.year + 1)
-                    except ValueError:
-                        exp_date = start_date.replace(year=start_date.year + 1, day=28)
-                    warn_date = _add_months(exp_date, -2)
+                    exp_date = date(start_date.year + 1, start_date.month, 1) - timedelta(days=1)
+                    warn_date = _add_months(exp_date.replace(day=1), -2)
                     if today > exp_date:
                         status = "expired"
                     elif today >= warn_date:

@@ -21,7 +21,12 @@ from apscheduler.triggers.cron import CronTrigger
 import os
 
 # _do_send_mail は member_mail_routes.py に移動
-from app.routes.member_mail_routes import _do_send_mail
+from app.routes.member_mail_routes import _do_send_mail, _get_mail_config_values
+from app.routes.member_routes import _calc_course_expire
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from email.header import Header
 
 _member_flask_app = None
 

@@ -1,6 +1,6 @@
 """
 io_flight_routes.py  –  入下山管理 Flask ルート
-Mt.FUJI PARAGLIDING / FujipSystem
+FUJIYAMAPGS / FujipSystem
 
 改定: 2026-03-24
   - /api/io/lookup_by_name  : 氏名（部分一致）で会員候補を返す

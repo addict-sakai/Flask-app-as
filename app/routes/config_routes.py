@@ -28,6 +28,7 @@ def get_categories():
     rows = db.session.execute(text("""
         SELECT category, MIN(id) AS min_id
         FROM config_master
+        WHERE category NOT IN ('請負', 'キャンプ')
         GROUP BY category
         ORDER BY min_id
     """)).fetchall()

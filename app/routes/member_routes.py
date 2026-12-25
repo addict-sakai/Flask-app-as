@@ -962,7 +962,7 @@ def _calc_course_expire(member_type: str, start_date) -> date | None:
             return None
 
     if member_type in ("年会員", "スクール"):
-        exp = date(start_date.year + 1, start_date.month, start_date.day) - timedelta(days=1)
+        exp = date(start_date.year + 1, start_date.month, 1) - timedelta(days=1)
         return exp
 
     if member_type == "冬季会員":

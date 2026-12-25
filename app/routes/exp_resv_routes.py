@@ -1,6 +1,6 @@
 """
 exp_resv_routes.py  –  体験予約 Flask ルート
-Mt.FUJI PARAGLIDING / FujipSystem
+FUJIYAMAPGS / FujipSystem
 """
 
 from flask import Blueprint, render_template, request, jsonify
