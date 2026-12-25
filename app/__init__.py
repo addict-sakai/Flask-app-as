@@ -76,6 +76,9 @@ def create_app():
     from .routes.staff_manage_routes import staff_manage_bp
     app.register_blueprint(staff_manage_bp)
 
+    from .routes.google_routes import google_bp
+    app.register_blueprint(google_bp)
+
     from .routes.tour_booking_routes import tour_bp
     app.register_blueprint(tour_bp)
 
