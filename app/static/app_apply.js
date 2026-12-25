@@ -248,11 +248,12 @@ document.addEventListener("DOMContentLoaded", function () {
     flatpickr("#reglimit_date", { locale: "ja", altInput: true, altFormat: "Y年m月d日", dateFormat: "Y-m-d" });
   }
   if (el("repack_date")) {
-    flatpickr("#repack_date", {
-      locale: "ja",
-      plugins: [new monthSelectPlugin({ shorthand: false, dateFormat: "Y-m", altFormat: "Y年m月" })],
-      maxDate: "today",
-    });
+    flatpickr("#repack_date", { locale: "ja", altInput: true, altFormat: "Y年m月d日", dateFormat: "Y-m-d", maxDate: "today"});
+    // flatpickr("#repack_date", {
+    //  locale: "ja",
+    //  plugins: [new monthSelectPlugin({ shorthand: false, dateFormat: "Y-m", altFormat: "Y年m月" })],
+    //  maxDate: "today",
+    //});
   }
 
   // ============================================================

@@ -1,5 +1,5 @@
 /* =============================================================
-   app_staff_manage.js  rev.8（改定6 2026-04-20）
+   app_staff_manage.js  rev.13（改定11 2026-07-14）
 
    変更点:
      1. レイアウト刷新に伴うUI再設計
@@ -14,6 +14,27 @@
      3. 既存モーダル（ツアー承認、体験予約詳細、入金確認、
         更新申請承認/却下、期限案内メール）は全て維持
      4. 改定6: 各種申請/更新 詳細からツアー申請（未承認）テーブルを削除
+     5. 改定7: サイドバーに「カレンダー」項目を追加し、クリックで
+        メインエリア上部（申請バナー下）にカレンダーを表示/非表示
+        トグル。サイドバー「請負管理」をボタン化し、クリックで
+        メインエリアに請負管理画面（iframe埋め込み）を表示/非表示
+        トグル。
+     6. 改定8: 個人情報管理・入下山管理・ツアー状況・体験管理・
+        体験状況・QRカード作成も請負管理と同様にボタン化。
+        共通のiframe（#embedFrame）でメインエリアに埋め込み表示
+        するよう一般化（toggleEmbedView / closeEmbedView）。
+     7. 改定9: メインエリア上部の「各種申請/更新」「期限前/期限切れ」
+        バナー2個を削除し、サイドバーの項目（navApplyBtn /
+        navExpiryBtn）に統合。有無はサイドバー項目内の小バッジ
+        （nav-badge）で表示。クリックでメインエリアに詳細表示
+        （toggleSideDetail / closeSideDetail）。カレンダー・
+        埋め込み表示とは排他表示。
+     8. 改定10: 画面表示時のホームとして「体験状況」を初期表示
+        （dashboardViewではなく embedWrap を最初から表示）。
+     9. 改定11: 「各種申請/更新」詳細内の行クリック、および
+        「期限前/期限切れ」詳細内の氏名クリックを、ページ遷移
+        （location.href）からメインエリア埋め込み表示
+        （openEmbedFromDetail → toggleEmbedView）に変更。
    ============================================================= */
 
 "use strict";
@@ -33,6 +54,9 @@ let _calData  = null;        // /api/staff/calendar のレスポンス
 let _holidays = {};          // { "YYYY-MM-DD": "祝日名" }
 let _activeBanner = null;    // 現在展開中バナー ("apply" | "expiry" | null)
 let _activeCalDate = null;   // 現在展開中カレンダー日付 ("YYYY-MM-DD" | null)
+let _calendarOpen   = false; // サイドバー「カレンダー」表示状態
+let _embedOpen = false;      // サイドバー埋め込み表示状態
+let _embedUrl  = null;       // 現在埋め込み表示中のURL
 
 // =============================================================
 // 起動
@@ -46,9 +70,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("calPrev").addEventListener("click", () => shiftMonth(-1));
   document.getElementById("calNext").addEventListener("click", () => shiftMonth(+1));
 
-  // バナークリック
-  document.getElementById("applyBannerBtn").addEventListener("click",  () => toggleBanner("apply"));
-  document.getElementById("expiryBannerBtn").addEventListener("click", () => toggleBanner("expiry"));
+  // サイドバー：各種申請/更新／期限前・期限切れ
+  document.getElementById("navApplyBtn").addEventListener("click",  () => toggleSideDetail("apply"));
+  document.getElementById("navExpiryBtn").addEventListener("click", () => toggleSideDetail("expiry"));
+
+  // サイドバー：カレンダー
+  document.getElementById("navCalendarBtn")?.addEventListener("click", toggleCalendarCard);
+
+  // サイドバー：個人情報管理／請負管理／入下山管理／ツアー状況／
+  // 体験管理／体験状況／QRカード作成（メインエリアに埋め込み表示）
+  document.querySelectorAll(".staff-nav-btn[data-embed-url]").forEach(btn => {
+    btn.addEventListener("click", () => toggleEmbedView(btn.dataset.embedUrl, btn));
+  });
+
+  // 初期表示（ホーム画面）：体験状況をメインエリアに表示
+  const homeBtn = document.querySelector('.staff-nav-btn[data-embed-url="/apply_exp_status"]');
+  if (homeBtn) toggleEmbedView(homeBtn.dataset.embedUrl, homeBtn);
 
   // データ読み込み
   await Promise.all([
@@ -69,13 +106,13 @@ async function loadDashboard() {
     renderBanners();
   } catch (e) {
     console.error("ダッシュボード読み込みエラー:", e);
-    document.getElementById("applyBannerStatus").textContent  = "—";
-    document.getElementById("expiryBannerStatus").textContent = "—";
+    document.getElementById("navApplyBadge").textContent  = "—";
+    document.getElementById("navExpiryBadge").textContent = "—";
   }
 }
 
 // =============================================================
-// バナー描画
+// サイドバー項目バッジ描画（各種申請/更新・期限前/期限切れ）
 // =============================================================
 function renderBanners() {
   if (!_dashData) return;
@@ -86,36 +123,46 @@ function renderBanners() {
   const updateTotal = (_dashData.update_apps || {}).total || 0;
   const applyTotal  = flyerTotal + updateTotal;
 
-  const applyEl = document.getElementById("applyBannerStatus");
+  const applyEl = document.getElementById("navApplyBadge");
   applyEl.textContent = applyTotal > 0 ? "有" : "無";
-  applyEl.className   = "banner-status " + (applyTotal > 0 ? "has" : "none");
+  applyEl.className   = "nav-badge " + (applyTotal > 0 ? "has" : "none");
 
   // 期限前/期限切れ = 未案内件数（全itemを対象: 案内済みフラグは現状APIにないため総件数で判定）
   const expiryTotal = (_dashData.expiry_alerts || {}).total || 0;
-  const expiryEl    = document.getElementById("expiryBannerStatus");
+  const expiryEl    = document.getElementById("navExpiryBadge");
   expiryEl.textContent = expiryTotal > 0 ? "有" : "無";
-  expiryEl.className   = "banner-status " + (expiryTotal > 0 ? "has" : "none");
+  expiryEl.className   = "nav-badge " + (expiryTotal > 0 ? "has" : "none");
 }
 
 // =============================================================
-// バナー切り替え（クリックで詳細表示/非表示）
+// サイドバー「各種申請/更新」「期限前/期限切れ」表示トグル
 // =============================================================
-function toggleBanner(type) {
+function toggleSideDetail(type) {
   const detailWrap = document.getElementById("bannerDetail");
 
   if (_activeBanner === type) {
-    // 同じバナーを再クリック → 閉じる
-    _activeBanner = null;
-    detailWrap.style.display = "none";
-    detailWrap.innerHTML = "";
-    document.getElementById("applyBanner").classList.remove("active");
-    document.getElementById("expiryBanner").classList.remove("active");
+    // 同じ項目を再クリック → 閉じる
+    closeSideDetail();
     return;
   }
 
+  // 埋め込み表示中なら先に閉じる
+  if (_embedOpen) closeEmbedView();
+
+  // カレンダー表示中なら先に閉じる
+  if (_calendarOpen) {
+    _calendarOpen = false;
+    document.getElementById("calendarCard").style.display = "none";
+    document.getElementById("navCalendarBtn").classList.remove("active");
+    _activeCalDate = null;
+    const calDetail = document.getElementById("calDetail");
+    calDetail.style.display = "none";
+    calDetail.innerHTML = "";
+  }
+
   _activeBanner = type;
-  document.getElementById("applyBanner").classList.toggle("active",  type === "apply");
-  document.getElementById("expiryBanner").classList.toggle("active", type === "expiry");
+  document.getElementById("navApplyBtn").classList.toggle("active",  type === "apply");
+  document.getElementById("navExpiryBtn").classList.toggle("active", type === "expiry");
 
   if (type === "apply") {
     renderApplyDetail(detailWrap);
@@ -123,6 +170,22 @@ function toggleBanner(type) {
     renderExpiryDetail(detailWrap);
   }
   detailWrap.style.display = "block";
+}
+
+function closeSideDetail() {
+  _activeBanner = null;
+  const detailWrap = document.getElementById("bannerDetail");
+  detailWrap.style.display = "none";
+  detailWrap.innerHTML = "";
+  document.getElementById("navApplyBtn").classList.remove("active");
+  document.getElementById("navExpiryBtn").classList.remove("active");
+}
+
+// 各種申請/更新・期限詳細内の行クリック時、メインエリアに
+// 個人情報画面（該当会員）を埋め込み表示する
+function openEmbedFromDetail(url) {
+  const btn = document.querySelector('.staff-nav-btn[data-embed-url="/apply_info"]');
+  toggleEmbedView(url, btn);
 }
 
 // ── 各種申請/更新 詳細 ──────────────────────────────────────
@@ -145,7 +208,7 @@ function renderApplyDetail(wrap) {
     html += `<tr><td colspan="3" class="empty-row">未処理の申請はありません</td></tr>`;
   } else {
     html += flyer.items.map(r => `
-      <tr class="clickable-row" onclick="location.href='/apply_info?id=${r.id}&from=flyer'">
+      <tr class="clickable-row" onclick="openEmbedFromDetail('/apply_info?id=${r.id}&from=flyer')">
         <td>${esc(r.application_date || "—")}</td>
         <td>${esc(r.full_name || "—")}</td>
         <td>${esc(r.member_type || "—")}</td>
@@ -172,7 +235,7 @@ function renderApplyDetail(wrap) {
       const style = typeStyle[r.application_type] || "background:#636e72; color:#fff;";
       return `
       <tr class="clickable-row"
-        onclick="location.href='/apply_info?id=${r.member_id || ""}&from=update_app'">
+        onclick="openEmbedFromDetail('/apply_info?id=${r.member_id || ""}&from=update_app')">
         <td>${esc(r.applied_at || "—")}</td>
         <td>${esc(r.full_name  || "—")}</td>
         <td>${esc(r.member_number || "—")}</td>
@@ -214,7 +277,7 @@ function renderExpiryDetail(wrap) {
         <td><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;${sstyle}">${slabel}</span></td>
         <td>${expStr}</td>
         <td>${typeDisp}</td>
-        <td><a href="/apply_info?id=${row.member_id}" style="color:#2563eb;text-decoration:none;font-weight:500;">${esc(row.full_name)}</a></td>
+        <td><a href="javascript:void(0);" onclick="openEmbedFromDetail('/apply_info?id=${row.member_id}')" style="color:#2563eb;text-decoration:none;font-weight:500;cursor:pointer;">${esc(row.full_name)}</a></td>
         <td>${esc(row.license || "—")}</td>
         <td>
           <button data-mid="${row.member_id}" data-name="${esc(row.full_name)}"
@@ -291,6 +354,73 @@ function shiftMonth(delta) {
   if (_calMonth > 12) { _calMonth = 1;  _calYear++; }
   if (_calMonth < 1)  { _calMonth = 12; _calYear--; }
   loadCalendar();
+}
+
+// =============================================================
+// サイドバー「カレンダー」表示トグル
+// =============================================================
+function toggleCalendarCard() {
+  // 埋め込み表示中なら先に閉じる
+  if (_embedOpen) closeEmbedView();
+  // 各種申請/更新・期限アラート詳細表示中なら先に閉じる
+  if (_activeBanner) closeSideDetail();
+
+  _calendarOpen = !_calendarOpen;
+  document.getElementById("calendarCard").style.display = _calendarOpen ? "" : "none";
+  document.getElementById("navCalendarBtn").classList.toggle("active", _calendarOpen);
+
+  if (!_calendarOpen) {
+    // 非表示にする際はカレンダー詳細も閉じる
+    _activeCalDate = null;
+    const calDetail = document.getElementById("calDetail");
+    calDetail.style.display = "none";
+    calDetail.innerHTML = "";
+  }
+}
+
+// =============================================================
+// サイドバー各項目（個人情報管理・請負管理・入下山管理・ツアー状況・
+// 体験管理・体験状況・QRカード作成）の表示トグル
+// メインエリアに共通iframeで埋め込み表示する
+// =============================================================
+function toggleEmbedView(url, btn) {
+  // 同じ項目を再クリック → 閉じる
+  if (_embedOpen && _embedUrl === url) {
+    closeEmbedView();
+    return;
+  }
+
+  // カレンダー表示中なら先に閉じる
+  if (_calendarOpen) {
+    _calendarOpen = false;
+    document.getElementById("calendarCard").style.display = "none";
+    document.getElementById("navCalendarBtn").classList.remove("active");
+  }
+
+  // 各種申請/更新・期限アラート詳細表示中なら先に閉じる
+  if (_activeBanner) closeSideDetail();
+
+  _embedOpen = true;
+  _embedUrl  = url;
+
+  const iframe = document.getElementById("embedFrame");
+  iframe.src = url;
+
+  document.getElementById("dashboardView").style.display = "none";
+  document.getElementById("embedWrap").style.display     = "flex";
+
+  document.querySelectorAll(".staff-nav-item.active")
+    .forEach(el => el.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function closeEmbedView() {
+  _embedOpen = false;
+  _embedUrl  = null;
+  document.getElementById("embedWrap").style.display     = "none";
+  document.getElementById("dashboardView").style.display = "";
+  document.querySelectorAll(".staff-nav-item.active")
+    .forEach(el => el.classList.remove("active"));
 }
 
 // =============================================================
@@ -669,7 +799,7 @@ async function openTourMailModal(tourData) {
     ? `${tourData.date_from} ～ ${tourData.date_to}` : "—";
 
   document.getElementById("tourMailSubject").value =
-    `【Mt.FUJI PARAGLIDING】ツアー申込承認のご連絡（${tourData.booking_no}）`;
+    `【FUJIYAMAPGS】ツアー申込承認のご連絡（${tourData.booking_no}）`;
   document.getElementById("tourMailBody").value =
     `${esc(tourData.school_name)} 御中\n\n` +
     `この度はツアー申込をいただきありがとうございます。\n\n` +
@@ -677,7 +807,7 @@ async function openTourMailModal(tourData) {
     `申込番号：${tourData.booking_no}\n` +
     `フライト期間：${period}\n\n` +
     `当日はスタッフまでお声がけください。\n\n` +
-    `Mt.FUJI PARAGLIDING スタッフ`;
+    `FUJIYAMAPGS スタッフ`;
 
   document.getElementById("tourMailModal").style.display = "flex";
 }
@@ -1002,13 +1132,13 @@ async function openExpiryMailModal(memberId, fullName, email, itemLabel, expStr)
   }
 
   document.getElementById("expiryMailSubject").value =
-    `【Mt.FUJI PARAGLIDING】${itemLabel}のご案内`;
+    `【FUJIYAMAPGS】${itemLabel}のご案内`;
   document.getElementById("expiryMailBody").value =
     `${fullName} 様\n\n` +
-    `いつもMt.FUJI PARAGLIDINGをご利用いただきありがとうございます。\n\n` +
+    `いつもFUJIYAMAPGSをご利用いただきありがとうございます。\n\n` +
     `${itemLabel}（期限：${expStr}）についてお知らせします。\n\n` +
     `お手続きのご確認をお願いいたします。\n\n` +
-    `Mt.FUJI PARAGLIDING スタッフ`;
+    `FUJIYAMAPGS スタッフ`;
 
   document.getElementById("expiryMailModal").style.display = "flex";
 }

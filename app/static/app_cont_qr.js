@@ -1,6 +1,6 @@
 /**
  * app_cont_qr.js  –  請負QR入力ページ ロジック
- * Mt.FUJI PARAGLIDING / FujipSystem
+ * FUJIYAMAPGS / FujipSystem
  * 作成: 2026/04/08
  * 改定: 2026/04/08  引継ぎ報告省略・時間表示のみ（変更不可）
  * 改定: 2026/04/08  前回登録値の引継ぎ・全項目必須バリデーション

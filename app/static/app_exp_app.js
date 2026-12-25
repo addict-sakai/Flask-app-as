@@ -353,6 +353,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const msg = IS_EN ? {
         full_name:       "Please enter your full name.",
         birthday:        "Please enter your date of birth.",
+        weight:          "Please enter your weight",
         mobile_phone:    "Please enter your phone number.",
         emergency_name:  "Please enter the emergency contact name.",
         emergency_phone: "Please enter the emergency contact phone number.",
@@ -366,6 +367,7 @@ document.addEventListener("DOMContentLoaded", function () {
       } : {
         full_name:       "氏名を入力してください。",
         birthday:        "生年月日を入力してください。",
+        weight:          "体重を入力してください。",
         mobile_phone:    "携帯電話番号を入力してください。",
         emergency_name:  "緊急連絡先の氏名を入力してください。",
         emergency_phone: "緊急連絡先の電話番号を入力してください。",
@@ -391,6 +393,10 @@ document.addEventListener("DOMContentLoaded", function () {
       // 生年月日
       const bdFp = el("birthday") && el("birthday")._flatpickr;
       if (!bdFp || !bdFp.selectedDates.length) { alert(msg.birthday); return; }
+
+      // 体重
+      const _weight = (document.querySelector('[name="weight"]') || {value:""}).value.trim();
+      if (!_weight) { alert(msg.weight); return; }
 
       // 電話番号
       const _mobile = (document.querySelector('[name="mobile_phone"]') || {value:""}).value.trim();

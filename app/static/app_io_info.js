@@ -1,6 +1,6 @@
 /**
  * app_io_info.js  –  入下山管理ページ ロジック
- * Mt.FUJI PARAGLIDING / FujipSystem
+ * FUJIYAMAPGS / FujipSystem
  *
  * 変更点 (v6 / 2026-03-25):
  *  - カレンダー日付クリック → ポップアップ廃止

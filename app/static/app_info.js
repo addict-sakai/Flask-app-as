@@ -409,11 +409,12 @@ async function openEdit(id) {
       $("f_instructor_role").value = m.instructor_role;
 
     // 月フィールド
-    if (m.repack_date) $("f_repack_date").value = String(m.repack_date).slice(0,7);
+    // if (m.repack_date) $("f_repack_date").value = String(m.repack_date).slice(0,7);
 
     // dateフィールド（input[type=date]用）
     if (m.birthday)      $("f_birthday").value      = toISODate(m.birthday);
     if (m.reglimit_date) $("f_reglimit_date").value = toISODate(m.reglimit_date);
+    if (m.repack_date)   $("f_repack_date").value   = toISODate(m.repack_date);
 
 
 
@@ -745,10 +746,7 @@ async function saveMember() {
                 const calcExpire = (memberType, startDate) => {
                   const sd = new Date(startDate);
                   if (memberType === "年会員" || memberType === "スクール") {
-                    const exp = new Date(sd);
-                    exp.setFullYear(exp.getFullYear() + 1);
-                    exp.setDate(exp.getDate() - 1);
-                    return exp;
+                    return new Date(sd.getFullYear() + 1, sd.getMonth(), 0);
                   }
                   if (memberType === "冬季会員") {
                     const mon = sd.getMonth() + 1;
@@ -762,7 +760,7 @@ async function saveMember() {
                   // 期限日前 → 期限日翌日を開始日に
                   const next = new Date(expDt);
                   next.setDate(next.getDate() + 1);
-                  newStartDate = next.toISOString().slice(0, 10);
+                  newStartDate = `${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,"0")}-${String(next.getDate()).padStart(2,"0")}`;
                 }
               }
             }
@@ -1011,7 +1009,7 @@ function _buildAndRenderCard(containerId, qrUrl, qrElId) {
     <div class="qr-card-right">
       <div class="qr-card-qr-wrap" id="${uid}"></div>
     </div>
-    <div class="qr-card-brand">Mt.FUJI PARAGLIDING</div>
+    <div class="qr-card-brand">FUJIYAMAPGS</div>
   `;
   container.appendChild(card);
 
@@ -1146,7 +1144,7 @@ async function printBulkQrCards() {
             <div class="qr-card-right">
               <div class="qr-card-qr-wrap" id="${qrId}"></div>
             </div>
-            <div class="qr-card-brand">Mt.FUJI PARAGLIDING</div>
+            <div class="qr-card-brand">FUJIYAMAPGS</div>
           </div>`;
         qrJobs.push({ id: qrId, url: qrUrl });
       } else {

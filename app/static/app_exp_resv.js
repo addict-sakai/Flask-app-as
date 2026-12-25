@@ -1,6 +1,6 @@
 /**
  * app_exp.js  –  体験予約ページ ロジック
- * Mt.FUJI PARAGLIDING / FujipSystem
+ * FUJIYAMAPGS / FujipSystem
  */
 
 const ExpApp = (() => {

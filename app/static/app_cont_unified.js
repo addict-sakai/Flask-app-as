@@ -1,6 +1,6 @@
 /**
  * app_cont_unified.js  –  請負管理（日報 + 出勤予定）統合ページ
- * Mt.FUJI PARAGLIDING / FujipSystem
+ * FUJIYAMAPGS / FujipSystem
  */
 
 const UnifiedApp = (() => {

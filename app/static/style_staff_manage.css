@@ -186,6 +186,41 @@ body {
   border-color: #3a3a3a;
 }
 
+/* サイドバー内ボタン項目（カレンダー・請負管理など画面遷移を伴わない項目） */
+.staff-nav-btn {
+  width: 100%;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+.staff-nav-item.active {
+  background: var(--sb-active-bg, #eff6ff);
+  color: var(--sb-active-text, #1d4ed8);
+  border-color: var(--accent);
+}
+
+/* サイドバー項目の状態バッジ（各種申請/更新・期限前/期限切れ） */
+.nav-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: #2a2a2a;
+  color: #9ca3af;
+  line-height: 1.5;
+}
+.nav-badge.has {
+  background: #dc2626;
+  color: #fff;
+}
+.nav-badge.none {
+  background: #2a2a2a;
+  color: #6b7280;
+}
+
 /* ============================================================
    メインエリア
    ============================================================ */
@@ -497,6 +532,33 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* ダッシュボード表示（バナー・カレンダー）ラッパー */
+.dashboard-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ============================================================
+   サイドバー各項目 埋め込み表示（共通iframe）
+   ============================================================ */
+.embed-view-wrap {
+  flex: 1;
+  display: flex;
+  height: calc(100vh - var(--global-header-h) - 40px);
+  min-height: 480px;
+}
+.embed-view-iframe {
+  display: block;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
 }
 
 /* ============================================================

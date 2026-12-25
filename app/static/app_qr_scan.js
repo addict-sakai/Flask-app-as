@@ -1,6 +1,6 @@
 /**
  * app_qr_scan.js  –  QRコードスキャン モジュール
- * Mt.FUJI PARAGLIDING / FujipSystem
+ * FUJIYAMAPGS / FujipSystem
  * 作成: 2026-03-26
  *
  * 依存: jsQR.js（app/static/jsQR.js として配置）

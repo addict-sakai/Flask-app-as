@@ -1,6 +1,6 @@
 /**
  * app_cont_tan.js  –  請負日報ページ ロジック
- * Mt.FUJI PARAGLIDING / FujipSystem
+ * FUJIYAMAPGS / FujipSystem
  */
 
 const ContApp = (() => {

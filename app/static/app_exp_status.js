@@ -1,6 +1,6 @@
 /**
  * app_exp_status.js  –  体験状況ページ ロジック
- * Mt.FUJI PARAGLIDING / FujipSystem
+ * FUJIYAMAPGS / FujipSystem
  */
 
 const StatusApp = (() => {

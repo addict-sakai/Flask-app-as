@@ -1,6 +1,6 @@
 /**
  * app_io.js  –  入下山管理ページ ロジック
- * Mt.FUJI PARAGLIDING / FujipSystem
+ * FUJIYAMAPGS / FujipSystem
  * 改定: 2026-03-24
  *   - 検索方法変更：氏名入力 → 候補リスト表示 → PASSコード認証（携帯番号下4桁）
  *   - QRコードボタン追加（将来実装用プレースホルダー）

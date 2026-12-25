@@ -69,6 +69,7 @@ const FIELD_LABELS = {
 const REQUIRED_FIELDS = [
   "full_name", "birthday",
   "organization", "reg_no", "reglimit_date", "license", "glider_name",
+  "repack_date",
   "mobile_phone", "email",
   "emergency_name", "emergency_phone",
 ];
@@ -520,7 +521,7 @@ function loadForm(data) {
 
   EDIT_FIELDS.forEach(key => {
     let value = (data[key] == null) ? "" : String(data[key]);
-    if (key === "repack_date" && value.length === 10) value = value.slice(0,7);
+    // if (key === "repack_date" && value.length === 10) value = value.slice(0,7);
     if (key === "member_type") { originalData[key] = value; return; }
     const el = getFieldEl(key);
     if (el) { el.value = value; el.classList.remove("changed"); }
@@ -1280,10 +1281,7 @@ function esc(str) {
     if (isNaN(d)) return null;
     if (mt === "年会員" || mt === "スクール") {
       // 開始日から1年後（例: 2025-03-01 → 2026-02-28）
-      const e = new Date(d);
-      e.setFullYear(e.getFullYear() + 1);
-      e.setDate(e.getDate() - 1);
-      return e;
+      return new Date(d.getFullYear() + 1, d.getMonth(), 0);
     }
     if (mt === "冬季会員") {
       const mon = d.getMonth() + 1;
@@ -1442,7 +1440,7 @@ function esc(str) {
       } else {
         // 期限2ヶ月前から使用可能
         const twoMonthsBefore = exp ? new Date(exp) : null;
-        if (twoMonthsBefore) twoMonthsBefore.setMonth(twoMonthsBefore.getMonth() - 2);
+        if (twoMonthsBefore) { twoMonthsBefore.setDate(1); twoMonthsBefore.setMonth(twoMonthsBefore.getMonth() - 2); twoMonthsBefore.setHours(0,0,0,0); }
         const today = new Date(); today.setHours(0,0,0,0);
         const canRenew = twoMonthsBefore && today >= twoMonthsBefore;
         btnRenewal.classList.toggle("hidden", !canRenew);

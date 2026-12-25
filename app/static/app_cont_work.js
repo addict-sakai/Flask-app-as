@@ -1,6 +1,6 @@
 /**
  * app_cont_work.js  –  請負出勤可能予定ページ ロジック
- * Mt.FUJI PARAGLIDING / FujipSystem
+ * FUJIYAMAPGS / FujipSystem
  */
 
 const WorkApp = (() => {
