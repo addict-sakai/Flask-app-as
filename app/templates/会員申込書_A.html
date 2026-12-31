@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ａコース　入校申込書</title>
+  <title>移籍申込書</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style_common.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style_mem.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style_rules.css') }}">
   <!-- flatpickr -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="/static/app_hide.js"></script>
@@ -24,7 +25,7 @@
   <div class="fixed-header">
     <div class="page-header">
       <div class="page-header-left" style="position:static; flex:1;">
-        <h1 class="page-title" style="font-size:16px;">Ａコース入校申込</h1>
+        <h1 class="page-title" style="font-size:16px;">移籍申込書</h1>
       </div>
       <div class="page-header-right" style="position:static; flex-shrink:0;">
         <button type="button" class="hamburger-btn" id="hmMenuBtn" aria-label="メニュー">
@@ -45,72 +46,27 @@
   <div class="scroll-area">
     <form id="entryForm">
 
-      <!-- ── 基本情報 ── -->
       <div class="form-section">
-        <h2 class="section-title">基本情報</h2>
-        <div class="form-grid">
-
-          <div class="field-group">
-            <label class="field-label">申込日</label>
-            <input type="text" class="field-input js-date" id="application_date" name="application_date">
-          </div>
-
-          <div class="field-group">
-            <label class="field-label required">氏名</label>
-            <input type="text" class="field-input" id="fullName" name="full_name"
-                   inputmode="hiragana" placeholder="例: 富士　太郎">
-          </div>
-
-          <div class="field-group">
-            <label class="field-label">フリガナ</label>
-            <input type="text" class="field-input" id="furigana" name="furigana"
-                   placeholder="自動入力されます">
-          </div>
-
-          <div class="field-group">
-            <label class="field-label">性別</label>
-            <select class="field-input" name="gender">
-              <option value="">選択</option>
-              <option value="男">男</option>
-              <option value="女">女</option>
-            </select>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label">血液型</label>
-            <select class="field-input" name="blood_type">
-              <option value="">選択</option>
-              <option value="A">A</option>
-              <option value="B">B</option>
-              <option value="O">O</option>
-              <option value="AB">AB</option>
-              <option value="不明">不明</option>
-            </select>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label required">生年月日</label>
-            <input type="text" class="field-input js-date" id="birthday" name="birthday">
-          </div>
-
-          <div class="field-group">
-            <label class="field-label">年齢</label>
-            <input type="text" class="field-input" id="age" readonly>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label">体重（kg）</label>
-            <input type="text" class="field-input" name="weight" inputmode="decimal">
-          </div>
-
-        </div>
+        <h2 class="section-title">移籍申込書</h2>
+        <p class="guide-text">宛先：FUJIYAMA PGスクール(校長 大竹口 昌耀)<br>
+          FUJIYAMA PGスクールへの移籍を希望される方は、この申込書に記入し、右上のメニューから「申請」してください。</p>
       </div>
 
-      <!-- ── 連絡先 ── -->
       <div class="form-section">
-        <h2 class="section-title">連絡先</h2>
+        <h2 class="section-title">申込者情報</h2>
         <div class="form-grid">
-
+          <div class="field-group">
+            <label class="field-label required">氏名</label>
+            <input type="text" class="field-input" id="fullName" name="full_name" inputmode="hiragana" placeholder="例: 富士　太郎">
+          </div>
+          <div class="field-group">
+            <label class="field-label">ふりがな</label>
+            <input type="text" class="field-input" id="furigana" name="furigana" placeholder="自動入力されます">
+          </div>
+          <div class="field-group">
+            <label class="field-label required">生年月日</label>
+            <input type="text" class="field-input" id="birthday" name="birthday">
+          </div>
           <div class="field-group">
             <label class="field-label">郵便番号</label>
             <div class="zip-group">
@@ -121,252 +77,179 @@
                      maxlength="4" inputmode="numeric" placeholder="0000" style="width:86px;">
             </div>
           </div>
-
           <div class="field-group span-2">
             <label class="field-label">住所</label>
             <input type="text" class="field-input" id="address" name="address">
           </div>
-
           <div class="field-group">
-            <label class="field-label required">携帯電話</label>
-            <input type="tel" class="field-input" id="mobile_phone" name="mobile_phone" inputmode="tel">
+            <label class="field-label required">電話番号</label>
+            <input type="tel" class="field-input" id="mobile_phone" name="mobile_phone" inputmode="tel" placeholder="携帯電話">
           </div>
-
           <div class="field-group">
-            <label class="field-label">自宅電話</label>
-            <input type="tel" class="field-input" name="home_phone" inputmode="tel">
-          </div>
-
-          <div class="field-group">
-            <label class="field-label required">Email</label>
+            <label class="field-label required">メールアドレス</label>
             <input type="email" class="field-input" id="email" name="email" inputmode="email">
           </div>
-
           <div class="field-group">
-            <label class="field-label">勤務先名</label>
-            <input type="text" class="field-input" name="company_name">
-          </div>
-
-          <div class="field-group">
-            <label class="field-label">勤務先電話番号</label>
-            <input type="tel" class="field-input" name="company_phone" inputmode="tel">
-          </div>
-
-          <div class="field-group">
-            <label class="field-label required">緊急連絡先氏名</label>
+            <label class="field-label required">緊急連絡先（氏名）</label>
             <input type="text" class="field-input" id="emergency_name" name="emergency_name">
           </div>
-
           <div class="field-group">
-            <label class="field-label required">緊急連絡先電話番号</label>
+            <label class="field-label">緊急連絡先（続柄）</label>
+            <input type="text" class="field-input" id="relationship" name="relationship" placeholder="例: 配偶者">
+          </div>
+          <div class="field-group">
+            <label class="field-label required">緊急連絡先の電話番号</label>
             <input type="tel" class="field-input" id="emergency_phone" name="emergency_phone" inputmode="tel">
           </div>
-
-          <div class="field-group">
-            <label class="field-label">本人との続柄</label>
-            <input type="text" class="field-input" id="relationship" name="relationship"
-                   placeholder="例: 配偶者">
-          </div>
-
         </div>
       </div>
 
-      <!-- ── 入校のきっかけ ── -->
       <div class="form-section">
-        <h2 class="section-title">入校のきっかけ</h2>
+        <h2 class="section-title">これまでの受講状況</h2>
         <div class="form-grid">
-          <div class="field-group span-3">
-            <label class="field-label">当スクールをお知りになったきっかけ</label>
-            <input type="text" class="field-input" id="course_find" name="course_find"
-                   placeholder="例: インターネット、知人の紹介 など">
+          <div class="field-group">
+            <label class="field-label">現在のランク・技能証</label>
+            <select class="field-input" id="license" name="license">
+              <option value="">選択</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="NP">NP</option>
+              <option value="P">P</option>
+              <option value="XC">XC</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">JHF登録番号</label>
+            <div class="reg-input-group">
+              <span class="reg-prefix">JA</span>
+              <input type="text" id="reg_jhf1" class="reg-input-part reg-input-short"
+                     maxlength="2" inputmode="numeric" placeholder="00">
+              <span class="reg-prefix">O-</span>
+              <input type="text" id="reg_jhf2" class="reg-input-part reg-input-long"
+                     maxlength="6" inputmode="numeric" placeholder="000000">
+            </div>
+            <div class="reg-no-preview" id="regNoPreview"></div>
+            <input type="hidden" id="organization" name="organization" value="JHF">
+            <input type="hidden" id="reg_no" name="reg_no">
+          </div>
+          <div class="field-group">
+            <label class="field-label">これまでの受講スクール</label>
+            <input type="text" class="field-input" id="transfer_school" name="transfer_school">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Volandooのユーザーネーム</label>
+            <input type="text" class="field-input" id="volandoo" name="volandoo">
           </div>
           <div class="field-group span-3">
-            <label class="field-label">体験から入校</label>
-            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:4px;">
-              <label style="display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer;">
-                <input type="checkbox" id="from_experience" name="from_experience" value="1"
-                       style="width:16px; height:16px; cursor:pointer;">
-                <span>体験から入校</span>
-              </label>
-              <div id="expResvNoGroup" style="display:none; align-items:center; gap:4px;">
-                <span style="font-size:14px; font-weight:500; letter-spacing:0.03em;">P-</span>
-                <input type="text" id="exp_resv_digits" class="field-input"
-                       inputmode="numeric" maxlength="7" placeholder="0000000"
-                       style="width:120px; font-family: var(--font-mono, monospace);">
-                <input type="hidden" id="exp_resv_no" name="exp_resv_no">
-                <span id="expResvNoPreview" style="font-size:13px; color:var(--text-muted); margin-left:4px;"></span>
-              </div>
-            </div>
+            <label class="field-label">移籍後の希望（講習内容など）</label>
+            <textarea class="field-input" id="transfer_request" name="transfer_request" rows="3"></textarea>
+          </div>
+          <div class="field-group span-3">
+            <label class="field-label">その他の要望・連絡事項</label>
+            <textarea class="field-input" id="transfer_notes" name="transfer_notes" rows="3"></textarea>
+          </div>
+        </div>
+        <p class="guide-text" style="margin-top:14px;">初年度登録料は<strong>11,000円(税込)</strong>です。登録の有効期間は、登録日から1年間です。</p>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">確認事項</h2>
+        <p class="guide-text">内容を確認のうえ、□にチェックを入れてください。</p>
+        <div class="rules-open-row" style="margin-top:12px;">
+          <button type="button" class="btn btn-primary" id="rulesOpenBtn">会員規約</button>
+          <span class="rules-read-status" id="rulesReadStatus">料金表は会員規約の第4条にあります。会員規約を最後まで読むと同意欄にチェックできます。</span>
+        </div>
+        <label class="rules-check"><input type="checkbox" class="js-transfer-check"><span>FUJIYAMA PGスクールへの移籍を希望します。</span></label>
+        <label class="rules-check"><input type="checkbox" class="js-transfer-check"><span>初年度登録料11,000円(税込)、登録の有効期間が登録日から1年間であることを確認しました。</span></label>
+        <label class="rules-check"><input type="checkbox" class="js-transfer-check"><span>申込書に記載した個人情報を、登録手続きおよび連絡の目的で、FUJIYAMA PGスクールが使用することに同意します。</span></label>
+        <label class="rules-check"><input type="checkbox" class="js-transfer-check"><span>料金表について、同意しました。</span></label>
+        <label class="rules-check"><input type="checkbox" class="js-transfer-check" id="rules_agreed" name="rules_agreed" value="1" data-rules-lock><span>会員規約について同意しました。</span></label>
+        <input type="hidden" id="rules_agreement_date" name="rules_agreement_date">
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">申込日・署名</h2>
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label required">申込日</label>
+            <input type="text" class="field-input" id="application_date" name="application_date">
+          </div>
+          <div class="field-group">
+            <label class="field-label required">氏名（自署）</label>
+            <input type="text" class="field-input" id="signature_name" name="signature_name" placeholder="自署してください">
+          </div>
+          <div class="field-group">
+            <label class="field-label">保護者氏名（未成年の場合）</label>
+            <input type="text" class="field-input" id="guardian_name" name="guardian_name">
           </div>
         </div>
       </div>
 
-      <!-- ── エリア規定 ── -->
-      <div class="form-section">
-        <h2 class="section-title">エリア規定</h2>
-        <div class="rules-box">
-          <ul class="rules-list">
-            <li>必ず受付を済ませてから入場し、許可を受けずにフライトしない事。</li>
-            <li>フライトする時は、スタッフの指示に従う事。</li>
-            <li>山火事を出さない為に山中での喫煙及び焚火の禁止。農作物や草木／果物等の採取の禁止。</li>
-            <li>エリア内でのパラグライダー用品及び機材の売買の禁止。</li>
-            <li>会員／非会員を問わず当エリアを使用しての営業の禁止。（タンデム／体験／スクール講習等）</li>
-            <li>会員がゲレンデのみを使用する場合にも、エリア管理費は必要です。</li>
-            <li>会員がＴＨＰホールディング株式会社及びMt.FUJIPARAGULIDINGに対し、不利益をもたらす様な行為をしたと判断した場合、一切の理由を問わず、会員を解約出来るものとする。（有効期限残存期間に関わらず、一切返金は致しません。）</li>
-            <li>当社の都合により、予告無く定休日を設ける場合があることをご了承頂きます。</li>
-            <li>ご購入後原則一年以内を目安にお使いください。</li>
-            <li>なお、ご購入されたフライトチケットは、いかなる場合も払い戻しには応じられません。</li>
-            <li>初回の予約で年間保険の加入が必須となります。</li>
-          </ul>
-          <p class="rules-warning">★ご参加の際の注意事項……アウトドアであるため、気象条件の悪化等により、やむなく中止せざるを得ない場合もありますので、ご了承頂きます。</p>
-        </div>
-
-        <div style="margin-top: 14px; padding: 12px 16px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; color: var(--text-secondary);">
-          <strong style="color: var(--text-primary);">◎Aコース入校料：<span id="fee_course"></span></strong>　※当日の受付料金 <span id="fee_reception"></span>（日ごとにかかります）　年間保険料：<span id="fee_insurance"></span>（4/1〜3/31）
-        </div>
-      </div>
-
-      <!-- ── 参加誓約書 ── -->
-      <div class="form-section">
-        <h2 class="section-title">参加誓約書</h2>
-        <div class="pledge-box">
-          <p class="pledge-text">
-            ＴＨＰホールディング株式会社　　FUJIYAMAPGS　殿<br><br>
-            私、<strong id="agreeName" class="agree-name">　　　　　　　　　</strong>は、パラグライダー飛行に伴う危険性を理解し、定められた規則を遵守します。
-            その結果私自身に生じたいかなる障害及び損害に対しても（予測可能か不可能かを問わず）私自身が全責任を負うものとします。
-            私及び私の家族や関係者は、私に生じた障害及び損害の保障に関して《損害保険》の範囲とし、当スクール関係者に対して、その他の責任追及、及び損害賠償請求を一切致しません。
-            又、アウトドアである事を充分に理解し、汚れても差し支えの無い服装で参加し、時計／メガネ等の装着品に関しても、万一何らかの理由により破損した場合、
-            理由のいかんに関わらず損害賠償請求、及びそれに類似した行為を一切致しません。
-            又、マナー違反など、弊社に不利益をもたらした場合、退場を申し渡されても、異議申し立てや損害賠償請求、及びそれに類似した行為を、一切致しません。
-            エリア内（上空・地上）において撮影された写真及び映像に関しても、一切の肖像権を主張いたしません。
-          </p>
-          <div class="form-grid" style="margin-top:20px;">
-            <div class="field-group">
-              <label class="field-label required">確認日</label>
-              <input type="text" class="field-input js-date" id="agreement_date" name="agreement_date">
-            </div>
-            <div class="field-group">
-              <label class="field-label required">本人署名</label>
-              <input type="text" class="field-input" name="signature_name" placeholder="自署してください">
-            </div>
-            <div class="field-group">
-              <label class="field-label">保護者氏名（20歳未満）</label>
-              <input type="text" class="field-input" name="guardian_name">
-            </div>
-          </div>
-        </div>
-      </div>
-
+      <input type="hidden" name="agreement_date" id="agreement_date">
       <input type="hidden" name="member_type" value="スクール">
-      <input type="hidden" name="course_name" value="A">
-      <input type="hidden" name="course_fee" value="10000">
       <input type="hidden" name="course_type" value="スクール">
+      <input type="hidden" name="course_name" value="移籍">
+      <input type="hidden" name="course_fee" value="11000">
 
     </form>
   </div>
 </div><!-- /screen-ui -->
+
+{% include "_会員規約.html" %}
 
 
 <!-- ══════════════════════════════════════
      印刷専用レイアウト（画面では非表示）
 ══════════════════════════════════════ -->
 <div class="print-sheet print-only">
-  <h1>【Aコース】エリア会員　申込書</h1>
+  <h1>移籍申込書</h1>
+  <p>FUJIYAMA PGスクール　宛先：FUJIYAMA PGスクール(校長 大竹口 昌耀)</p>
 
   <table class="pt">
-    <tr>
-      <th>申込日</th>
-      <td colspan="3"><span id="p_application_date"></span></td>
-    </tr>
+    <tr><th class="pt-section-head" colspan="2">申込者情報</th></tr>
+    <tr><th>氏名</th><td><span id="p_full_name"></span></td></tr>
+    <tr><th>ふりがな</th><td><span id="p_furigana"></span></td></tr>
+    <tr><th>生年月日</th><td><span id="p_birthday"></span></td></tr>
+    <tr><th>郵便番号・住所</th><td><span id="p_zip"></span>　<span id="p_address"></span></td></tr>
+    <tr><th>電話番号</th><td><span id="p_mobile_phone"></span></td></tr>
+    <tr><th>メールアドレス</th><td><span id="p_email"></span></td></tr>
+    <tr><th>緊急連絡先(氏名・続柄)</th><td><span id="p_emergency_name"></span>　<span id="p_relationship"></span></td></tr>
+    <tr><th>緊急連絡先の電話番号</th><td><span id="p_emergency_phone"></span></td></tr>
   </table>
 
   <table class="pt">
-    <tr>
-      <th>氏名</th><td><span id="p_full_name"></span></td>
-      <th>フリガナ</th><td><span id="p_furigana"></span></td>
-    </tr>
-    <tr>
-      <th>性別</th><td><span id="p_gender"></span></td>
-      <th>血液型</th><td><span id="p_blood_type"></span></td>
-    </tr>
-    <tr>
-      <th>生年月日</th><td><span id="p_birthday"></span></td>
-      <th>年齢</th><td><span id="p_age"></span></td>
-    </tr>
-    <tr>
-      <th>郵便番号</th><td><span id="p_zip"></span></td>
-      <th>体重（kg）</th><td><span id="p_weight"></span></td>
-    </tr>
-    <tr>
-      <th>住所</th><td colspan="3"><span id="p_address"></span></td>
-    </tr>
-    <tr>
-      <th>携帯電話</th><td><span id="p_mobile_phone"></span></td>
-      <th>自宅電話</th><td><span id="p_home_phone"></span></td>
-    </tr>
-    <tr>
-      <th>勤務先名</th><td><span id="p_company_name"></span></td>
-      <th>電話番号（勤務先）</th><td><span id="p_company_phone"></span></td>
-    </tr>
-    <tr>
-      <th>緊急連絡先氏名</th><td><span id="p_emergency_name"></span></td>
-      <th>電話番号（緊急時）</th><td><span id="p_emergency_phone"></span></td>
-    </tr>
-    <tr>
-      <th>本人との続柄</th><td><span id="p_relationship"></span></td>
-      <th>Email</th><td><span id="p_email"></span></td>
-    </tr>
-    <tr>
-      <th>入校のきっかけ</th><td colspan="3"><span id="p_course_find"></span></td>
-    </tr>
-    <tr>
-      <th>体験から入校</th><td><span id="p_from_experience"></span></td>
-      <th>体験予約番号</th><td><span id="p_exp_resv_no"></span></td>
-    </tr>
+    <tr><th class="pt-section-head" colspan="2">これまでの受講状況</th></tr>
+    <tr><th>現在のランク・技能証</th><td><span id="p_license"></span></td></tr>
+    <tr><th>JHF登録番号</th><td><span id="p_reg_no"></span></td></tr>
+    <tr><th>これまでの受講スクール</th><td><span id="p_transfer_school"></span></td></tr>
+    <tr><th>Volandooのユーザーネーム</th><td><span id="p_volandoo"></span></td></tr>
+    <tr><th>移籍後の希望(講習内容など)</th><td class="pt-tall"><span id="p_transfer_request"></span></td></tr>
+    <tr><th>その他の要望・連絡事項</th><td class="pt-tall"><span id="p_transfer_notes"></span></td></tr>
   </table>
 
   <div class="pt-rules">
-    <strong>◎Aコース入校料：<span id="p_fee_course"></span>　※当日の受付料金 <span id="p_fee_reception"></span>（日ごとにかかります）　年間保険料：<span id="p_fee_insurance"></span>（4/1〜3/31）</strong>
-    <strong>◎エリア規定</strong>
-    ・必ず受付を済ませてから入場し、許可を受けずにフライトしない事。<br>
-    ・フライトする時は、スタッフの指示に従う事。<br>
-    ・山火事を出さない為に山中での喫煙及び焚火の禁止。農作物や草木／果物等の採取の禁止。<br>
-    ・エリア内でのパラグライダー用品及び機材の売買の禁止。<br>
-    ・会員／非会員を問わず当エリアを使用しての営業の禁止。（タンデム／体験／スクール講習等）<br>
-    ・会員がゲレンデのみを使用する場合にも、エリア管理費は必要です。<br>
-    ・会員がＴＨＰホールディング株式会社及びMt.FUJIPARAGULIDINGに対し、不利益をもたらす様な行為をしたと判断した場合、一切の理由を問わず、会員を解約出来るものとする。（有効期限残存期間に関わらず、一切返金は致しません。）<br>
-    ・当社の都合により、予告無く定休日を設ける場合があることをご了承頂きます。<br>
-    ・ご購入後原則一年以内を目安にお使いください。<br>
-    ・なお、ご購入されたフライトチケットは、いかなる場合も払い戻しには応じられません。<br>
-    ・初回の予約で年間保険の加入が必須となります。<br>
-    <strong>★ご参加の際の注意事項……アウトドアであるため、気象条件の悪化等により、やむなく中止せざるを得ない場合もありますので、ご了承頂きます。</strong>
+    初年度登録料は11,000円(税込)です。登録の有効期間は、登録日から1年間です。
+    <strong>確認事項</strong>
+    <span id="p_check_1">☐</span> FUJIYAMA PGスクールへの移籍を希望します。<br>
+    <span id="p_check_2">☐</span> 初年度登録料11,000円(税込)、登録の有効期間が登録日から1年間であることを確認しました。<br>
+    <span id="p_check_3">☐</span> 申込書に記載した個人情報を、登録手続きおよび連絡の目的で、FUJIYAMA PGスクールが使用することに同意します。<br>
+    <span id="p_check_4">☐</span> 料金表について、同意しました。<br>
+    <span id="p_check_5">☐</span> 会員規約について同意しました。<br>
   </div>
 
-  <div class="pt-agreement">
-    <strong>参加誓約書</strong><br>
-    ＴＨＰホールディング株式会社　　FUJIYAMAPGS　殿<br><br>
-    私、<span id="p_agree_name" class="pt-handwrite">　　　　　　　</span>は、パラグライダー飛行に伴う危険性を理解し、定められた規則を遵守します。
-    その結果私自身に生じたいかなる障害及び損害に対しても（予測可能か不可能かを問わず）私自身が全責任を負うものとします。
-    私及び私の家族や関係者は、私に生じた障害及び損害の保障に関して《損害保険》の範囲とし、当スクール関係者に対して、その他の責任追及、及び損害賠償請求を一切致しません。
-    又、アウトドアである事を充分に理解し、汚れても差し支えの無い服装で参加し、時計／メガネ等の装着品に関しても、万一何らかの理由により破損した場合、
-    理由のいかんに関わらず損害賠償請求、及びそれに類似した行為を一切致しません。
-    又、マナー違反など、弊社に不利益をもたらした場合、退場を申し渡されても、異議申し立てや損害賠償請求、及びそれに類似した行為を、一切致しません。
-    エリア内（上空・地上）において撮影された写真及び映像に関しても、一切の肖像権を主張いたしません。<br>
-    <table class="pt" style="margin-top:6px;">
-      <tr>
-        <th>確認日</th><td><span id="p_agreement_date"></span></td>
-        <th>本人署名</th><td><span id="p_signature_name"></span></td>
-      </tr>
-      <tr>
-        <th>保護者氏名（20歳未満）</th><td colspan="3"><span id="p_guardian_name"></span></td>
-      </tr>
-    </table>
-  </div>
+  <table class="pt">
+    <tr><th class="pt-section-head" colspan="2">申込日・署名</th></tr>
+    <tr><th>申込日</th><td><span id="p_application_date"></span></td></tr>
+    <tr><th>氏名(自署)</th><td><span id="p_signature_name"></span></td></tr>
+    <tr><th>保護者氏名(未成年の場合)</th><td><span id="p_guardian_name"></span></td></tr>
+  </table>
+
 </div><!-- /print-sheet -->
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ja.js"></script>
 <!-- <script src="{{ url_for('static', filename='app_mem_a.js') }}"></script> -->
+<script src="{{ url_for('static', filename='app_rules.js') }}"></script>
 <script src="{{ url_for('static', filename='app_apply.js') }}"></script>
 </body>
 </html>

@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>入下山 | FUJIYAMAPGS</title>
+  <title>入下山 | Mt.FUJI PARAGLIDING</title>
   <link rel="stylesheet" href="../static/style.css" />
     <link rel="stylesheet" href="../static/style_common.css">
   <link rel="stylesheet" href="../static/style_io.css" />
   <link rel="stylesheet" href="../static/style_qrscan.css" />
-<script src="/static/app_hide.js"></script>
 </head>
 <body class="io-page">
 
@@ -75,6 +74,7 @@
           <thead>
             <tr>
               <th>氏名</th>
+              <th>Volandoo</th>
               <th>分類</th>
               <th>コース</th>
               <th>機体</th>
@@ -89,6 +89,7 @@
               {% for r in records %}
               <tr class="{{ 'is-active' if not r.out_time else '' }}" data-uuid="{{ r.uuid }}">
                 <td class="io-td-name">{{ r.full_name }}</td>
+                <td>{{ volandoo_map.get(r.uuid|string) or '—' }}</td>
                 <td>{{ r.member_class or '—' }}</td>
                 <td class="io-td-dim">{{ r.course_name or '—' }}</td>
                 <td>{{ r.glider_name or '—' }}</td>
@@ -104,7 +105,7 @@
               {% endfor %}
             {% else %}
               <tr id="empty-row">
-                <td colspan="8" class="io-empty">
+                <td colspan="9" class="io-empty">
                   <div class="io-empty-icon">🪂</div>
                   本日の記録はまだありません
                 </td>
@@ -187,6 +188,10 @@
             <span class="io-info-label">リパック期限</span>
             <span class="io-info-value" id="mc-repack">—</span>
           </div>
+          <div class="io-info-item" style="grid-column: 1 / -1;">
+            <span class="io-info-label">Volandooネーム</span>
+            <span class="io-info-value" id="mc-volandoo">—</span>
+          </div>
         </div>
 
         <hr class="io-divider" />
@@ -205,15 +210,17 @@
         <div class="io-form-group">
           <label class="io-label">保険区分 <span class="io-required">必須</span></label>
           <div class="io-insurance-group" id="insurance-group">
-            <button class="io-ins-btn" data-val="1日"  onclick="IOApp.selectInsurance(this)">1日</button>
             <button class="io-ins-btn" data-val="年間" onclick="IOApp.selectInsurance(this)">年間</button>
             <button class="io-ins-btn" data-val="個人" onclick="IOApp.selectInsurance(this)">個人</button>
           </div>
         </div>
 
         <div class="io-form-group">
-          <label class="io-label" for="radio-type">無線周波数</label>
-          <input type="text" id="radio-type" class="io-input" placeholder="例: 144.000 MHz" />
+          <label class="io-label">無線種別</label>
+          <div class="io-insurance-group" id="radio-group">
+            <button class="io-ins-btn" data-val="特小" onclick="IOApp.selectRadio(this)">特小</button>
+            <button class="io-ins-btn" data-val="デジタル" onclick="IOApp.selectRadio(this)">デジタル</button>
+          </div>
         </div>
 
         <div class="io-action-row">

@@ -24,6 +24,14 @@
       letter-spacing: 0.03em;
     }
     .current-course-name.hidden { display: none; }
+
+    /* フライヤー情報：会員申込書と同じ配置（改定 2026/12/31） */
+    @media (max-width: 900px) {
+      .form-grid.flyer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .form-grid.flyer-grid { grid-template-columns: 1fr; }
+    }
   </style>
 <script src="/static/app_hide.js"></script>
 </head>
@@ -161,7 +169,6 @@
                 <option value="年会員">年会員</option>
                 <option value="冬季会員">冬季会員</option>
                 <option value="スクール">スクール</option>
-                <option value="ビジター">ビジター</option>
               </select>
 
               <!-- 冬季会員・スクール選択時のコース内容 -->
@@ -182,7 +189,7 @@
           <div class="course-notes">
             <p class="course-note">※　年会員の更新は期限月の2ヶ月前の1日から申請できます。（新規の場合はいつでも可能です）</p>
             <p class="course-note">※　スクールの更新/変更はいつでも可能です。</p>
-            <p class="course-note">※　ビジター以外全て、入金の確認が出来た日が申込日となります。</p>
+            <p class="course-note">※　入金の確認が出来た日が申込日となります。</p>
             <p class="course-note">※　コース変更はスタッフ確認後に反映されます。申請中も現在のコースが維持されます。</p>
             <p class="course-note">※　基本情報・フライヤー情報・連絡先・緊急連絡先・傷病履歴の変更はスタッフ確認なしで即時反映されます（コース変更申請中も同様）。</p>
           </div>
@@ -234,7 +241,7 @@
         <!-- ══ フライヤー情報 ══ -->
         <div class="form-section">
           <h2 class="section-title">フライヤー情報</h2>
-          <div class="form-grid">
+          <div class="form-grid flyer-grid">
 
             <div class="field-group">
               <label class="field-label required">所属団体</label>
@@ -246,7 +253,7 @@
             </div>
 
             <!-- フライヤー登録番号 -->
-            <div class="field-group span-2">
+            <div class="field-group">
               <label class="field-label required">フライヤー登録番号</label>
               <div id="regInputNone">
                 <input type="text" class="field-input" placeholder="所属団体を先に選択してください" readonly>
@@ -284,11 +291,13 @@
               </select>
             </div>
             <div class="field-group">
-              <label class="field-label required">リパック日（年月）<span id="repackExpiredBadge" class="expired-badge hidden">　期限切れ</span></label>
-              <input type="date" id="repack_date" name="repack_date" class="field-input">
+              <label class="field-label">ホームエリア</label>
+              <input type="text" id="home_area" name="home_area" class="field-input">
             </div>
-
-            <!-- 登録期限の下に移動 -->
+            <div class="field-group">
+              <label class="field-label">Volandoo</label>
+              <input type="text" id="volandoo" name="volandoo" class="field-input">
+            </div>
             <div class="field-group">
               <label class="field-label required">使用機体</label>
               <input type="text" id="glider_name" name="glider_name" class="field-input">
@@ -298,8 +307,8 @@
               <input type="text" id="glider_color" name="glider_color" class="field-input">
             </div>
             <div class="field-group">
-              <label class="field-label">ホームエリア</label>
-              <input type="text" id="home_area" name="home_area" class="field-input">
+              <label class="field-label required">リパック日<span id="repackExpiredBadge" class="expired-badge hidden">　期限切れ</span></label>
+              <input type="date" id="repack_date" name="repack_date" class="field-input">
             </div>
 
           </div>
@@ -452,6 +461,7 @@
 
 <script src="{{ url_for('static', filename='jsQR.js') }}"></script>
 <script src="{{ url_for('static', filename='app_qr_scan.js') }}"></script>
+<script src="{{ url_for('static', filename='app_school_course.js') }}"></script>
 <script src="{{ url_for('static', filename='app_mem_upd.js') }}"></script>
 </body>
 </html>
