@@ -48,6 +48,7 @@ const FIELD_LABELS = {
   glider_name:     "使用機体",
   glider_color:    "機体カラー",
   home_area:       "ホームエリア",
+  volandoo:        "Volandoo",
   organization:    "所属団体",
   reg_no:          "フライヤー登録番号",
   reglimit_date:   "登録期限",
@@ -686,21 +687,17 @@ function _collectChanges() {
   allFields.forEach(key => {
     const current  = getCurrentValue(key);
     const original = originalData[key] || "";
-    if (key === "member_type" && current === "") return;
-    if (current !== original) {
-      if (COURSE_FIELDS.has(key)) {
-        courseChanges[key] = current;
-      } else {
-        infoChanges[key] = current;
-      }
-    }
+    if (COURSE_FIELDS.has(key)) return;   // コースは下でまとめて判定
+    if (current !== original) infoChanges[key] = current;
   });
 
-  // ★ 改定１１：年会員・ビジターへの変更時は course_name を強制削除
-  // （コース内容が不要なコース種別では空文字で差分が生じても送信しない）
-  const newMemberType = courseChanges["member_type"] || "";
-  if (newMemberType === "年会員" || newMemberType === "ビジター") {
-    delete courseChanges["course_name"];
+  // コース変更欄で選択されている時だけコース変更として扱う
+  // （同じ分類のままコース内容だけ変える場合も member_type を必ず送る）
+  const newMemberType = getCurrentValue("member_type");
+  if (newMemberType) {
+    courseChanges["member_type"] = newMemberType;
+    const newCourseName = getCurrentValue("course_name");
+    if (newMemberType !== "年会員" && newCourseName) courseChanges["course_name"] = newCourseName;
   }
 
   // コース変更がある場合、現在表示中の料金を course_fee として追加
@@ -748,6 +745,11 @@ function handleSubmitClick() {
 
   if (!hasCourse && !hasInfo) {
     showToast("変更された項目がありません。いずれかの項目を変更してから申請してください。");
+    return;
+  }
+
+  if (courseChanges["member_type"] === "スクール" && !courseChanges["course_name"]) {
+    showToast("コース内容を選択してください", true);
     return;
   }
 
@@ -970,75 +972,25 @@ function esc(str) {
   /* ──────────────────────────────────────
      configから料金マップを取得
   ────────────────────────────────────── */
-  const courseFeeMap = {};
-  const FEE_TARGETS = [
-    "年会費",
-    "冬季料金","冬季1月","冬季2月","冬季3月","冬季4月","冬季継続料金",
-    "Bコース入校料","NPコース入校料","Pコース入校料",
-    "XCコース入校料","Tコース入校料",
-  ];
-
   function formatFee(n) { return "￥" + Number(n).toLocaleString("ja-JP"); }
 
-  fetch("/config/api/masters?category=" + encodeURIComponent("パラ"))
-    .then(r => r.json())
-    .then(masters => Promise.all(
-      masters
-        .filter(m => FEE_TARGETS.includes(m.item_name))
-        .map(m => fetch("/config/api/values/" + m.id).then(r => r.json()).then(vals => {
-          const a = vals.find(v => v.is_active);
-          if (a && a.value) courseFeeMap[m.item_name] = Number(a.value);
-        }))
-    ))
-    .then(() => { updateCourseFeeDisplay(); })
-    .catch(() => {});
+  // 料金と「スクールコース」の選択肢は app_school_course.js が取得する
+  SchoolCourse.ready.then(() => {
+    if (memberTypeSel && memberTypeSel.value === "スクール") {
+      const keep = courseNameSel.value;
+      updateCourseNameOptions("スクール");
+      courseNameSel.value = keep;
+      if (courseNameSel.selectedIndex < 0) courseNameSel.value = "";
+    }
+    updateCourseFeeDisplay();
+  });
 
   /* ──────────────────────────────────────
      コース内容の選択肢定義
   ────────────────────────────────────── */
+  // 「設定」→「パラ」→「スクールコース」の値をそのまま選択肢にする
   function buildCourseNameOptions(memberType) {
-    if (memberType === "冬季会員") {
-      return [
-        { value: "ALL", text: "年会費（12/1～4/30）" },
-        { value: "1",   text: "1月入会" },
-        { value: "2",   text: "2月入会" },
-        { value: "3",   text: "3月入会" },
-        { value: "4",   text: "4月入会" },
-        { value: "継続", text: "継続会員（5/1～11/30）" },
-      ];
-    }
-    if (memberType === "スクール") {
-      return [
-        { value: "B",  text: "Bコース" },
-        { value: "NP", text: "NPコース" },
-        { value: "P",  text: "Pコース" },
-        { value: "XC", text: "XCコース" },
-        { value: "T",  text: "タンデムコース" },
-      ];
-    }
-    return [];
-  }
-
-  /* コースタイプ + コース内容 → config item_name */
-  function resolveCourseFeeKey(memberType, courseNameVal) {
-    if (memberType === "年会員")   return "年会費";
-    if (memberType === "冬季会員") {
-      const map = {
-        "ALL":  "冬季料金",
-        "1":    "冬季1月",
-        "2":    "冬季2月",
-        "3":    "冬季3月",
-        "4":    "冬季4月",
-        "継続": "冬季継続料金",
-      };
-      return map[courseNameVal] || null;
-    }
-    if (memberType === "スクール") {
-      const map = { "B":"Bコース入校料","NP":"NPコース入校料","P":"Pコース入校料",
-                    "XC":"XCコース入校料","T":"Tコース入校料" };
-      return map[courseNameVal] || null;
-    }
-    return null;
+    return memberType === "スクール" ? SchoolCourse.options() : [];
   }
 
   /* ──────────────────────────────────────
@@ -1077,7 +1029,7 @@ function esc(str) {
       return;
     }
     if (mt === "年会員") {
-      const fee = courseFeeMap["年会費"];
+      const fee = SchoolCourse.feeFor("年会費");
       courseFeeAmount.textContent  = fee ? formatFee(fee) : "料金確認中";
       courseFeeAmount.dataset.fee  = fee ? String(fee) : "";
       courseFeeDisplay.classList.add("visible");
@@ -1089,8 +1041,7 @@ function esc(str) {
         courseFeeAmount.dataset.fee = "";
         return;
       }
-      const key = resolveCourseFeeKey(mt, cn);
-      const fee = key ? courseFeeMap[key] : undefined;
+      const fee = SchoolCourse.feeFor(cn);
       courseFeeAmount.textContent  = fee ? formatFee(fee) : "料金確認中";
       courseFeeAmount.dataset.fee  = fee ? String(fee) : "";
       courseFeeDisplay.classList.add("visible");

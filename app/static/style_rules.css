@@ -1,0 +1,54 @@
+/* 会員規約（会員申込書・移籍申込書 共通） style_mem.css の後に読み込むこと */
+.rules-open-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rules-read-status { font-size: 13px; color: var(--danger); }
+.rules-read-status.is-read { color: var(--success); font-weight: 600; }
+.rules-check {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-top: 14px; font-size: 14px; line-height: 1.6; cursor: pointer;
+}
+.rules-check input[type="checkbox"] {
+  width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--accent);
+}
+.rules-check:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+.rules-statement { margin-top: 10px; font-size: 13px; line-height: 1.8; color: var(--text-secondary); }
+.guide-text { font-size: 13px; line-height: 1.8; color: var(--text-secondary); }
+
+.rules-modal-overlay {
+  position: fixed; inset: 0; z-index: 1000; padding: 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+.rules-modal-overlay[hidden] { display: none; }
+.rules-modal {
+  display: flex; flex-direction: column;
+  width: min(760px, 100%); max-height: 86vh; max-height: 86dvh;
+  background: var(--surface); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); overflow: hidden;
+}
+.rules-modal-header, .rules-modal-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px; flex-shrink: 0;
+}
+.rules-modal-header { border-bottom: 1px solid var(--border); }
+.rules-modal-footer { border-top: 1px solid var(--border); }
+.rules-modal-title { font-size: 16px; font-weight: 700; }
+.rules-modal-x {
+  width: 36px; height: 36px; border: none; background: none;
+  font-size: 16px; color: var(--text-secondary); cursor: pointer;
+}
+.rules-modal-hint { font-size: 13px; color: var(--danger); }
+.rules-modal-hint.is-read { color: var(--success); font-weight: 600; }
+.rules-modal-body {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 18px 22px 24px; font-size: 14px; line-height: 1.85; outline-offset: -3px;
+}
+.rules-modal-body p { margin-bottom: 8px; }
+.rules-modal-body h3 { font-size: 15px; font-weight: 700; margin: 22px 0 8px; color: var(--accent); }
+.rules-modal-body ol, .rules-modal-body ul { padding-left: 1.7em; }
+.rules-modal-body li { margin-bottom: 6px; }
+.rules-school { font-weight: 700; }
+.rules-fee { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.rules-fee th, .rules-fee td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; font-size: 13px; }
+.rules-fee th { background: var(--surface-2); }
+.rules-contact { margin-top: 10px; }
+@media print { .rules-modal-overlay { display: none !important; } }

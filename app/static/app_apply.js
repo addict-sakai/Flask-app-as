@@ -1,12 +1,12 @@
 /**
  * app_apply.js
- * 会員申込書 / Aコース申込書 / ビジター申込書 の統合スクリプト
+ * 会員申込書 / 移籍申込書 / ビジター申込書 の統合スクリプト
  * 旧: app_mem.js / app_mem_a.js / app_vis.js
  *
  * 使い方:
  *   HTML の <body> タグに data-apply-mode 属性を付ける。
- *     <body data-apply-mode="mem">   → 会員申込書（年会員・冬季・スクール・ビジター）
- *     <body data-apply-mode="mem_a"> → Aコース申込書
+ *     <body data-apply-mode="mem">   → 会員申込書（年会員・スクール）
+ *     <body data-apply-mode="mem_a"> → 移籍申込書（会員申込書_A.html）
  *     <body data-apply-mode="vis">   → ビジター申込書（ビジター専用）
  *
  * 送信先 API:
@@ -120,6 +120,12 @@ document.addEventListener("DOMContentLoaded", function () {
     return e ? e.value : "";
   }
   function getDispVal(id) { const e = el(id); return e ? e.value : ""; }
+  // 生年月日から未成年（18歳未満）かどうかを判定
+  function isMinor() {
+    const fp = el("birthday") && el("birthday")._flatpickr;
+    const b  = fp && fp.selectedDates[0];
+    return !!b && new Date(b.getFullYear() + 18, b.getMonth(), b.getDate()) > new Date();
+  }
   function setText(id, val) { const e = el(id); if (e) e.textContent = val || ""; }
 
   // ── フリガナ自動入力（共通） ──────────────────────────────────
@@ -337,8 +343,6 @@ document.addEventListener("DOMContentLoaded", function () {
   // ============================================================
   // ── mem 専用：コース選択制御 ──────────────────────────────
   // ============================================================
-  const courseFeeMap = {};
-
   if (IS_MEM) {
     const courseTypeSel   = el("course_type");
     const courseNameSel   = el("course_name");
@@ -347,63 +351,33 @@ document.addEventListener("DOMContentLoaded", function () {
     const fieldCourseFee  = el("field-course-fee");
     const formBodyWrapper = el("form-body-wrapper");
 
-    // config からコース料金を取得
-    fetch("/config/api/masters?category=" + encodeURIComponent("パラ"))
-      .then(r => r.json())
-      .then(masters => {
-        const targets = [
-          "年会費",
-          "冬季料金", "冬季1月", "冬季2月", "冬季3月", "冬季4月", "冬季継続料金",
-          "Bコース入校料", "NPコース入校料", "Pコース入校料", "XCコース入校料", "Tコース入校料",
-        ];
-        return Promise.all(
-          masters.filter(m => targets.includes(m.item_name)).map(m =>
-            fetch("/config/api/values/" + m.id).then(r => r.json()).then(vals => {
-              const a = vals.find(v => v.is_active);
-              if (a && a.value) courseFeeMap[m.item_name] = Number(a.value);
-            })
-          )
-        );
-      })
-      .then(() => autoFillCourseFee())
-      .catch(() => {});
+    // 設定（パラ）から料金と「スクールコース」の選択肢を取得
+    SchoolCourse.ready.then(() => {
+      if (courseTypeSel.value === "スクール") fillCourseNames();
+      autoFillCourseFee();
+    });
 
-    const courseNameOptions = {
-      "冬季会員": [
-        { value: "ALL", text: "冬季限定（12/1～4/30）" },
-        { value: "1",   text: "冬季1月（1/1～4/30）" },
-        { value: "2",   text: "冬季2月（2/1～4/30）" },
-        { value: "3",   text: "冬季3月（3/1～4/30）" },
-        { value: "4",   text: "冬季4月（4/1～4/30）" },
-        { value: "継続", text: "冬季継続（5/1～11/30）" },
-      ],
-      "スクール": [
-        { value: "B",  text: "Bコース" },
-        { value: "NP", text: "NPコース" },
-        { value: "P",  text: "Pコース" },
-        { value: "XC", text: "XCコース" },
-        { value: "T",  text: "タンデムコース" },
-      ],
-    };
-    const memberTypeMap = {
-      "年会員": "年会員", "冬季会員": "冬季会員",
-      "スクール": "スクール", "ビジター": "ビジター",
-      "他校スクール": "他校スクール",
-    };
-
-    function resolveCourseFeeKey(ct, cn) {
-      if (ct === "年会員")       return "年会費";
-      if (ct === "冬季会員")     return { "ALL":"冬季料金","1":"冬季1月","2":"冬季2月","3":"冬季3月","4":"冬季4月","継続":"冬季継続料金" }[cn] || null;
-      if (ct === "スクール")     return { "B":"Bコース入校料","NP":"NPコース入校料","P":"Pコース入校料","XC":"XCコース入校料","T":"Tコース入校料" }[cn] || null;
-      return null;
+    function fillCourseNames() {
+      const keep = courseNameSel.value;
+      courseNameSel.innerHTML = '<option value="">選択</option>';
+      if (courseTypeSel.value !== "スクール") return;
+      SchoolCourse.options().forEach(opt => {
+        const o = document.createElement("option");
+        o.value = opt.value; o.textContent = opt.text;
+        courseNameSel.appendChild(o);
+      });
+      courseNameSel.value = keep;
+      if (courseNameSel.selectedIndex < 0) courseNameSel.value = "";
     }
     function autoFillCourseFee() {
-      const key = resolveCourseFeeKey(courseTypeSel.value, courseNameSel.value);
-      courseFeeInp.value = (key && courseFeeMap[key] !== undefined) ? courseFeeMap[key] : "";
+      const ct  = courseTypeSel.value;
+      const fee = ct === "年会員" ? SchoolCourse.feeFor("年会費")
+                : ct === "スクール" ? SchoolCourse.feeFor(courseNameSel.value) : null;
+      courseFeeInp.value = fee != null ? fee : "";
     }
     function toggleCourse() {
       const ct = courseTypeSel.value;
-      if (el("member_type")) el("member_type").value = memberTypeMap[ct] || "";
+      if (el("member_type")) el("member_type").value = ct;
 
       const bodyDisabled = ct === "";
       if (formBodyWrapper) {
@@ -416,27 +390,12 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         formBodyWrapper.style.opacity       = bodyDisabled ? "0.4" : "";
         formBodyWrapper.style.pointerEvents = bodyDisabled ? "none" : "";
+        if (window.MemberRules) MemberRules.applyLock();   // 規約未読の間は規約確認・署名をロック
       }
 
-      courseNameSel.innerHTML = '<option value="">選択</option>';
-      (courseNameOptions[ct] || []).forEach(opt => {
-        const o = document.createElement("option");
-        o.value = opt.value; o.textContent = opt.text;
-        courseNameSel.appendChild(o);
-      });
-
-      const labelAppDate = el("label_application_date");
-      if (labelAppDate) labelAppDate.textContent = ct === "ビジター" ? "フライト予定日" : "申込日";
-
-      const sectionVisitorFee = el("section-visitor-fee");
-      if (sectionVisitorFee) sectionVisitorFee.style.display = ct === "ビジター" ? "" : "none";
-      if (ct !== "ビジター") {
-        document.querySelectorAll('input[name="visitor_fee"]').forEach(e => e.checked = false);
-        document.querySelectorAll('input[name="experience"]').forEach(e => e.checked = false);
-      }
-
-      if (fieldCourseName) fieldCourseName.style.display = (ct === "冬季会員" || ct === "スクール") ? "" : "none";
-      if (fieldCourseFee)  fieldCourseFee.style.display  = (ct === "年会員" || ct === "冬季会員" || ct === "スクール") ? "" : "none";
+      fillCourseNames();
+      if (fieldCourseName) fieldCourseName.style.display = ct === "スクール" ? "" : "none";
+      if (fieldCourseFee)  fieldCourseFee.style.display  = ct ? "" : "none";
 
       autoFillCourseFee();
     }
@@ -447,148 +406,13 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // ============================================================
-  // ── mem_a 専用：Aコース料金 + 体験入校フラグ ────────────────
+  // ── mem_a 専用：移籍申込書 ──────────────────────────────────
   // ============================================================
-  let feeCourse = 10000, feeReception = 2100, feeInsurance = 2000;
-
-  if (IS_MEM_A) {
-    function applyFeeLabels() {
-      if (el("fee_course"))    el("fee_course").textContent    = formatFee(feeCourse);
-      if (el("fee_reception")) el("fee_reception").textContent = formatFee(feeReception);
-      if (el("fee_insurance")) el("fee_insurance").textContent = formatFee(feeInsurance);
-    }
-
-    fetch("/config/api/masters?category=" + encodeURIComponent("パラ"))
-      .then(r => r.json())
-      .then(masters => {
-        const targets = { "Aコース入校料": "feeCourse", "Aコース受付料": "feeReception", "Aコース保険料": "feeInsurance" };
-        return Promise.all(masters.filter(m => targets[m.item_name]).map(m =>
-          fetch("/config/api/values/" + m.id).then(r => r.json()).then(vals => {
-            const a = vals.find(v => v.is_active);
-            if (a && a.value != null) {
-              const k = targets[m.item_name];
-              if (k === "feeCourse")    feeCourse    = Number(a.value);
-              if (k === "feeReception") feeReception = Number(a.value);
-              if (k === "feeInsurance") feeInsurance = Number(a.value);
-            }
-          })
-        ));
-      })
-      .then(applyFeeLabels).catch(applyFeeLabels);
-
-    // flatpickr（mem_a 専用フィールド）
-    if (el("application_date")) {
-      flatpickr("#application_date", {
-        locale: "ja", altInput: true, altFormat: "Y年m月d日", dateFormat: "Y-m-d",
-        defaultDate: "today", minDate: "today",
-      });
-    }
-    if (el("agreement_date")) {
-      flatpickr("#agreement_date", {
-        locale: "ja", altInput: true, altFormat: "Y年m月d日", dateFormat: "Y-m-d",
-        defaultDate: "today", maxDate: "today",
-        clickOpens: false, allowInput: false,
-        onReady: function (_, __, fp) {
-          fp.altInput.readOnly = true;
-          fp.altInput.style.cursor = "default";
-          fp.altInput.style.background = "var(--surface-2, #f5f5f5)";
-        },
-      });
-    }
-
-    // 体験から入校チェック
-    const fromExpChk    = el("from_experience");
-    const expResvGroup  = el("expResvNoGroup");
-    const expDigitsInp  = el("exp_resv_digits");
-    const expResvHidden = el("exp_resv_no");
-    const expResvPrev   = el("expResvNoPreview");
-
-    // 名前検索UI（動的生成：予約番号欄の前に挿入）
-    let expNameGroup = null;
-    function createExpNameGroup() {
-      if (expNameGroup) return;
-      expNameGroup = document.createElement("div");
-      expNameGroup.id = "expNameGroup";
-      expNameGroup.style.cssText = "display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px;";
-      expNameGroup.innerHTML = `
-        <span style="font-size:14px; font-weight:500;">申込氏名</span>
-        <input type="text" id="exp_name_search" class="field-input"
-               placeholder="氏名を入力して検索"
-               style="width:200px;">
-        <button type="button" id="exp_name_search_btn" class="btn btn-ghost"
-                style="font-size:13px; padding:4px 12px;">検索</button>
-        <span id="exp_name_result" style="font-size:13px; color:var(--text-muted);"></span>
-      `;
-      // expResvGroup の前に挿入
-      if (expResvGroup && expResvGroup.parentNode) {
-        expResvGroup.parentNode.insertBefore(expNameGroup, expResvGroup);
-      }
-      // 氏名欄に fullName の値を自動セット
-      const nameInp = document.getElementById("exp_name_search");
-      if (nameInp && el("fullName")) nameInp.value = el("fullName").value || "";
-
-      // 検索ボタンのイベント
-      document.getElementById("exp_name_search_btn").addEventListener("click", searchExpByName);
-      // Enterキーでも検索
-      nameInp.addEventListener("keydown", e => { if (e.key === "Enter") searchExpByName(); });
-    }
-    function removeExpNameGroup() {
-      if (expNameGroup) { expNameGroup.remove(); expNameGroup = null; }
-    }
-
-    // 名前で体験予約を検索してresv_noをセット
-    async function searchExpByName() {
-      const nameInp   = document.getElementById("exp_name_search");
-      const resultSp  = document.getElementById("exp_name_result");
-      if (!nameInp || !resultSp) return;
-      const name = nameInp.value.trim();
-      if (!name) { resultSp.textContent = "氏名を入力してください"; resultSp.style.color = "var(--danger, #e53e3e)"; return; }
-      resultSp.textContent = "検索中..."; resultSp.style.color = "var(--text-muted)";
-      try {
-        const res  = await fetch("/api/experience/search_by_name?name=" + encodeURIComponent(name));
-        const data = await res.json();
-        if (data.results && data.results.length > 0) {
-          const hit = data.results[0];
-          // resv_no は "P-XXXXXXX" 形式
-          const rn = hit.resv_no || "";
-          const digits = rn.replace(/^P-?/, "").replace(/\D/g, "");
-          if (expDigitsInp) { expDigitsInp.value = digits; updateExpResvNo(); }
-          resultSp.textContent = `✓ ${hit.full_name}（${rn}）`;
-          resultSp.style.color = "var(--success, #38a169)";
-        } else {
-          resultSp.textContent = "一致する体験申込が見つかりませんでした";
-          resultSp.style.color = "var(--danger, #e53e3e)";
-        }
-      } catch {
-        resultSp.textContent = "検索に失敗しました";
-        resultSp.style.color = "var(--danger, #e53e3e)";
-      }
-    }
-
-    function updateExpResvNo() {
-      const digits = expDigitsInp.value.replace(/\D/g, "").slice(0, 7);
-      expDigitsInp.value = digits;
-      const full = digits ? "P-" + digits : "";
-      expResvHidden.value = full;
-      if (expResvPrev) expResvPrev.textContent = full ? "→ " + full : "";
-    }
-    if (fromExpChk) {
-      fromExpChk.addEventListener("change", function () {
-        if (this.checked) {
-          createExpNameGroup();
-          if (expResvGroup) expResvGroup.style.display = "flex";
-        } else {
-          removeExpNameGroup();
-          if (expResvGroup) expResvGroup.style.display = "none";
-          if (expDigitsInp) {
-            expDigitsInp.value = ""; expResvHidden.value = "";
-            if (expResvPrev) expResvPrev.textContent = "";
-          }
-        }
-        if (el("fee_course")) el("fee_course").textContent = this.checked ? "¥0" : formatFee(feeCourse);
-      });
-    }
-    if (expDigitsInp) expDigitsInp.addEventListener("input", updateExpResvNo);
+  if (IS_MEM_A && el("application_date")) {
+    flatpickr("#application_date", {
+      locale: "ja", altInput: true, altFormat: "Y年m月d日", dateFormat: "Y-m-d",
+      defaultDate: "today", minDate: "today",
+    });
   }
 
   // ============================================================
@@ -637,6 +461,7 @@ document.addEventListener("DOMContentLoaded", function () {
       setText("p_glider_name",    getVal("glider_name"));
       setText("p_glider_color",   getVal("glider_color"));
       setText("p_home_area",      getVal("home_area"));
+      setText("p_volandoo",       getVal("volandoo"));
       setText("p_leader",         getVal("leader"));
       // ビジター料金・経験
       const feeVal = getRadioVal("visitor_fee");
@@ -650,28 +475,28 @@ document.addEventListener("DOMContentLoaded", function () {
       const ct = (el("course_type") || {}).value || "";
       const cn = (el("course_name") || {}).value || "";
       setText("p_course_type", ct);
-      const showName = ct === "冬季会員" || ct === "スクール";
-      const showFee  = ct === "年会員" || ct === "冬季会員" || ct === "スクール";
+      const showName = ct === "スクール";
+      const showFee  = !!ct;
       setText("p_course_name", showName ? getVal("course_name") : "");
       setText("p_course_fee",  showFee  ? getVal("course_fee")  : "");
       if (el("p_label_course_name")) el("p_label_course_name").style.display = showName ? "" : "none";
       if (el("p_course_name") && el("p_course_name").parentElement)
         el("p_course_name").parentElement.style.display = showName ? "" : "none";
       if (el("p_row_course_fee")) el("p_row_course_fee").style.display = showFee ? "" : "none";
-
-      const isVisitor = ct === "ビジター";
-      if (el("p_table_visitor_fee")) el("p_table_visitor_fee").style.display = isVisitor ? "" : "none";
+      // 会員規約
+      setText("p_rules_agreed",         (el("rules_agreed") || {}).checked ? "確認済" : "");
+      setText("p_rules_agreement_date", getDispVal("rules_agreement_date_disp"));
+      setText("p_rules_signature_name", getVal("rules_signature_name"));
+      setText("p_rules_guardian_name",  getVal("rules_guardian_name"));
     }
 
     if (IS_MEM_A) {
-      // Aコース料金（mem_a のみ）
-      const fromExp = (el("from_experience") || {}).checked;
-      setText("p_from_experience", fromExp ? "体験から入校" : "");
-      setText("p_exp_resv_no",     fromExp ? getDispVal("exp_resv_no") : "");
-      setText("p_fee_course",    fromExp ? "¥0" : formatFee(feeCourse));
-      setText("p_fee_reception", formatFee(feeReception));
-      setText("p_fee_insurance", formatFee(feeInsurance));
-      setText("p_course_find",   getVal("course_find"));
+      // 移籍申込書（mem_a のみ）
+      ["license", "volandoo", "transfer_school", "transfer_request", "transfer_notes"]
+        .forEach(n => setText("p_" + n, getVal(n)));
+      setText("p_reg_no", getDispVal("reg_no"));
+      document.querySelectorAll(".js-transfer-check").forEach((c, i) =>
+        setText("p_check_" + (i + 1), c.checked ? "☑" : "☐"));
     }
 
     if (IS_MEM) {
@@ -696,6 +521,12 @@ document.addEventListener("DOMContentLoaded", function () {
       // ── mem 専用チェック（最初に実施：form-body-wrapper外のcourse_typeを先に確認） ──
       if (IS_MEM) {
         if (!el("course_type").value) { alert("コースタイプを選択してください"); return; }
+        if (el("course_type").value === "スクール" && !el("course_name").value) {
+          alert(SchoolCourse.options().length
+            ? "コース内容を選択してください"
+            : "コース内容の選択肢がありません。スタッフへお声がけください。");
+          return;
+        }
       }
 
       // ── 共通必須チェック（document.querySelector で参照：disabled でもアクセス可能） ──
@@ -735,26 +566,26 @@ document.addEventListener("DOMContentLoaded", function () {
       // ── mem 専用チェック（glider_name） ──────────────────────
       if (IS_MEM) {
         const _gliderName = (document.querySelector('[name="glider_name"]') || {value:""}).value.trim();
-        if (!_gliderName) { alert("使用機体名を入力してください"); return; }
-        // 他校スクールはホームエリア必須
-        const _courseType = (el("course_type") || {}).value || "";
-        // course_type ではなく API 送信値の member_type で判定
-        // ここでは course_type の直接参照はないため、hidden の member_type を参照
-        const _memberType = (el("member_type") || {}).value || "";
-        if (_memberType === "他校スクール") {
-          const _homeArea = (document.querySelector('[name="home_area"]') || {value:""}).value.trim();
-          if (!_homeArea) { alert("他校スクールの場合、ホームエリア名は必須です"); return; }
-        }
+        if (!_gliderName) { alert("使用機体を入力してください"); return; }
+        // 会員規約
+        if (!el("rules_agreed").checked) { alert("会員規約を最後まで読み、「規約確認」にチェックしてください"); return; }
+        if (!el("rules_signature_name").value.trim()) { alert("会員規約の申込者署名を入力してください"); return; }
+        if (isMinor() && !el("rules_guardian_name").value.trim()) { alert("未成年者の場合、会員規約の法定代理人署名が必要です"); return; }
       }
 
       // ── mem_a 専用チェック ───────────────────────────────────
       if (IS_MEM_A) {
-        if (!getDispVal("agreement_date")) { alert("確認日を入力してください"); return; }
+        const unchecked = [...document.querySelectorAll(".js-transfer-check")].find(c => !c.checked);
+        if (unchecked) {
+          alert("確認事項にチェックを入れてください：\n" + unchecked.closest("label").textContent.trim());
+          return;
+        }
       }
 
       // ── 共通：署名チェック ───────────────────────────────────
       const _sigName = (document.querySelector('[name="signature_name"]') || {value:""}).value.trim();
       if (!_sigName) { alert("本人署名を入力してください"); return; }
+      if (!IS_VIS && isMinor() && !getVal("guardian_name").trim()) { alert("未成年者の場合、保護者の署名が必要です"); return; }
       if (_sigName !== _fullName) {
         const ok = confirm(`氏名「${_fullName}」と本人署名「${_sigName}」が異なります。\nこのまま申請する場合は「OK」、書き直す場合は「キャンセル」。`);
         if (!ok) return;
@@ -789,11 +620,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }
 
-      // mem_a: course_fee を動的セット
+      // mem_a: 登録番号・署名日をセット
       if (IS_MEM_A) {
-        const fromExpChecked = (el("from_experience") || {}).checked;
-        const feeCourseEl = document.querySelector("[name='course_fee']");
-        if (feeCourseEl) feeCourseEl.value = fromExpChecked ? "0" : String(feeCourse);
+        const regNo = buildRegNo("JHF") || "";
+        el("reg_no").value         = regNo;
+        el("organization").value   = regNo ? "JHF" : "";
+        el("agreement_date").value = el("application_date").value;
       }
 
       // ── 送信 ─────────────────────────────────────────────────

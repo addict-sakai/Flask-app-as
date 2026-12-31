@@ -309,7 +309,7 @@ function clearForm() {
     "f_course_type","f_course_name","f_course_fee","f_course_find",
     "f_glider_name","f_glider_color","f_repack_date",
     "f_organization","f_reg_no","f_reglimit_date","f_license",
-    "f_experience","f_home_area","f_leader","f_visitor_fee",
+    "f_experience","f_home_area","f_volandoo","f_leader","f_visitor_fee",
     "f_agreement_date","f_signature_name","f_guardian_name","f_medical_history",
     "f_reg_jhf1","f_reg_jhf2","f_reg_jpa",
     "f_member_course_name",
@@ -385,7 +385,7 @@ async function openEdit(id) {
       "company_name","company_phone","emergency_name","emergency_phone","relationship",
       "course_type","course_name","course_fee","course_find",
       "glider_name","glider_color","organization","license",
-      "experience","home_area","leader","visitor_fee",
+      "experience","home_area","volandoo","leader","visitor_fee",
       "signature_name","guardian_name","medical_history",
     ].forEach(f => {
       const el = $("f_" + f);
@@ -502,6 +502,18 @@ async function loadApplicationPanels(memberId, memberData) {
       if ($("disp_new_course_name"))     $("disp_new_course_name").textContent = cn || "―";
       if ($("disp_new_course_fee_row"))  $("disp_new_course_fee_row").style.display  = cf ? "" : "none";
       if ($("disp_new_course_fee"))      $("disp_new_course_fee").textContent  = cf ? `¥${Number(cf).toLocaleString()}` : "―";
+      // 移籍申込書の内容
+      document.querySelectorAll(".js-transfer-row").forEach(r => r.remove());
+      [["transfer_notes", "その他の要望・連絡事項"], ["transfer_request", "移籍後の希望"], ["transfer_school", "これまでの受講スクール"]]
+        .forEach(([key, label]) => {
+          if (!changes[key]) return;
+          const row = document.createElement("div");
+          row.className = "app-info-row js-transfer-row";
+          row.innerHTML = '<span class="app-info-label"></span><span class="app-info-value" style="white-space:pre-wrap;"></span>';
+          row.children[0].textContent = label;
+          row.children[1].textContent = changes[key];
+          $("disp_new_course_fee_row").parentNode.insertBefore(row, $("disp_new_course_fee_row").nextSibling);
+        });
     } catch { /* 申請コース情報取得失敗は無視 */ }
 
     // confirmed_at があれば入金済み表示
@@ -670,7 +682,7 @@ async function saveMember() {
     "company_name","company_phone","emergency_name","emergency_phone","relationship",
     "course_type","course_name","course_fee","course_find",
     "glider_name","glider_color","repack_date","organization","license",
-    "experience","home_area","leader","visitor_fee","medical_history",
+    "experience","home_area","volandoo","leader","visitor_fee","medical_history",
   ].forEach(f => {
     const el = $("f_" + f);
     payload[f] = el ? (el.value || null) : null;
@@ -733,7 +745,13 @@ async function saveMember() {
         $("courseChangeSection").style.display !== "none" &&
         $("f_payment_confirmed_course") &&
         $("f_payment_confirmed_course").checked;
-      if (newMemberType && newMemberType !== _originalMemberType && !courseAlreadyApproved) {
+      // 新規申請の入金確認時は confirm_member が申請内容（コース内容・料金）ごとコースを登録する
+      const newAppConfirming =
+        $("newApplicationSection") &&
+        $("newApplicationSection").style.display !== "none" &&
+        $("f_payment_confirmed_new") &&
+        $("f_payment_confirmed_new").checked;
+      if (newMemberType && newMemberType !== _originalMemberType && !courseAlreadyApproved && !newAppConfirming) {
         try {
           // ★ start_date の計算：期限日前更新なら期限日翌日、そうでなければ today
           let newStartDate = new Date().toISOString().slice(0, 10);
@@ -1192,7 +1210,8 @@ function validateRequired() {
   const isPaymentConfirmed = isNewAppVisible && $("f_payment_confirmed_new") && $("f_payment_confirmed_new").checked;
   const dispCourseName = $("disp_new_course_name") ? $("disp_new_course_name").textContent.trim() : "";
   // course_name が "A" のとき = Aコース申請
-  const isACourse = isPaymentConfirmed && dispCourseName === "A";
+  // course_name が "移籍" のとき = 移籍申込書（機体・登録期限などの入力がない申込）
+  const isACourse = isPaymentConfirmed && (dispCourseName === "A" || dispCourseName === "移籍");
 
   const memberType = $("f_member_type") ? $("f_member_type").value : "";
   const isOtherSchool = memberType === "他校スクール";
@@ -1234,7 +1253,7 @@ function validateRequired() {
 
   // 技能証が B / NP / P / XC の場合はリパック日も必須
   const license = $("f_license") ? $("f_license").value : "";
-  if (["B", "NP", "P", "XC"].includes(license)) {
+  if (!isACourse && ["B", "NP", "P", "XC"].includes(license)) {
     const repack = $("f_repack_date") ? $("f_repack_date").value : "";
     if (!repack) {
       showToast("技能証が B / NP / P / XC の場合、リパック日は必須です", "error");

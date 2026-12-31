@@ -1,6 +1,6 @@
 /**
  * app_io.js  –  入下山管理ページ ロジック
- * FUJIYAMAPGS / FujipSystem
+ * Mt.FUJI PARAGLIDING / FujipSystem
  * 改定: 2026-03-24
  *   - 検索方法変更：氏名入力 → 候補リスト表示 → PASSコード認証（携帯番号下4桁）
  *   - QRコードボタン追加（将来実装用プレースホルダー）
@@ -10,6 +10,7 @@ const IOApp = (() => {
   /* ─── 内部状態 ─── */
   let _member    = null;   // 会員情報（lookup APIレスポンス）
   let _insurance = null;   // 選択保険区分
+  let _radio     = null;   // 選択無線種別
   let _passTarget = null;  // PASSコード確認対象の会員（候補リストで選択）
 
   /* ─── 初期化 ─── */
@@ -272,6 +273,7 @@ const IOApp = (() => {
     document.querySelectorAll('.io-ins-btn').forEach(b => b.classList.remove('selected'));
     _member    = null;
     _insurance = null;
+    _radio     = null;
   }
 
   /* ─── 検索エラー表示 ─── */
@@ -319,6 +321,7 @@ const IOApp = (() => {
     document.getElementById('mc-course').textContent  = data.course_name ? '/ ' + data.course_name : '';
     document.getElementById('mc-regno').textContent   = data.reg_no || '—';
     document.getElementById('mc-license').textContent = data.license || '—';
+    document.getElementById('mc-volandoo').textContent = data.volandoo || '—';
 
     const reglimitEl = document.getElementById('mc-reglimit');
     reglimitEl.textContent = data.reglimit_date || '—';
@@ -330,12 +333,15 @@ const IOApp = (() => {
 
     document.getElementById('glider-name').value  = data.glider_name  || '';
     document.getElementById('glider-color').value = data.glider_color || '';
-    document.getElementById('radio-type').value   = '';
+
+    // 無線種別：未選択で開始
+    _radio = null;
+    document.querySelectorAll('#radio-group .io-ins-btn').forEach(b => b.classList.remove('selected'));
 
     // 保険区分の初期値：スクール（他校スクール除く）は「年間」、それ以外は「個人」
     const _mt = data.member_type || '';
     const defaultIns = (_mt.includes('スクール') && !_mt.includes('他校')) ? '年間' : '個人';
-    document.querySelectorAll('.io-ins-btn').forEach(b => {
+    document.querySelectorAll('#insurance-group .io-ins-btn').forEach(b => {
       b.classList.toggle('selected', b.dataset.val === defaultIns);
     });
     _insurance = defaultIns;
@@ -385,7 +391,14 @@ const IOApp = (() => {
   /* ─── 保険選択 ─── */
   function selectInsurance(el) {
     _insurance = el.dataset.val;
-    document.querySelectorAll('.io-ins-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('#insurance-group .io-ins-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  /* ─── 無線種別選択 ─── */
+  function selectRadio(el) {
+    _radio = el.dataset.val;
+    document.querySelectorAll('#radio-group .io-ins-btn').forEach(b => b.classList.remove('selected'));
     el.classList.add('selected');
   }
 
@@ -406,7 +419,7 @@ const IOApp = (() => {
       glider_name:    document.getElementById('glider-name').value,
       glider_color:   document.getElementById('glider-color').value,
       insurance_type: _insurance,
-      radio_type:     document.getElementById('radio-type').value,
+      radio_type:     _radio,
     };
 
     let data;
@@ -459,6 +472,7 @@ const IOApp = (() => {
       tr.dataset.uuid = m.uuid;
       tr.innerHTML = `
         <td class="io-td-name">${_esc(m.full_name)}</td>
+        <td>${_esc(m.volandoo || '—')}</td>
         <td>${_esc(m.member_type || '—')}</td>
         <td class="io-td-dim">${_esc(payload.course_name || '—')}</td>
         <td>${_esc(payload.glider_name  || '—')}</td>
@@ -473,7 +487,7 @@ const IOApp = (() => {
       const existingRow = tbody.querySelector(`tr[data-uuid="${m.uuid}"]`);
       if (existingRow) {
         existingRow.classList.remove('is-active');
-        existingRow.querySelectorAll('td')[7].innerHTML =
+        existingRow.querySelectorAll('td')[8].innerHTML =
           `<span class="io-chip io-chip--out">${_esc(data.out_time)}</span>`;
       }
     }
@@ -485,7 +499,7 @@ const IOApp = (() => {
     let total = 0, inCount = 0, outCount = 0;
     rows.forEach(r => {
       total++;
-      const outTd = r.querySelectorAll('td')[7];
+      const outTd = r.querySelectorAll('td')[8];
       if (outTd && outTd.textContent.trim() !== '—') outCount++;
       else inCount++;
     });
@@ -534,6 +548,7 @@ const IOApp = (() => {
     closePassForce,
     verifyPass,
     selectInsurance,
+    selectRadio,
     doAction,
     closeModal,
     closeModalForce,

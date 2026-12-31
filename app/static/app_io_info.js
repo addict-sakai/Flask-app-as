@@ -601,6 +601,7 @@ const InfoApp = (() => {
     $("det-name").textContent         = r.full_name      ?? "—";
     $("det-number").textContent       = r.member_number  ?? "—";
     $("det-course").textContent       = r.course_name    ?? "—";
+    $("det-volandoo").textContent     = r.volandoo       ?? "—";
     $("det-glider").textContent       = r.glider_name    ?? "—";
     $("det-glider-color").textContent = r.glider_color   ?? "—";
     $("det-insurance").textContent    = r.insurance_type ?? "—";
