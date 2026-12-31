@@ -56,6 +56,7 @@ class MemberFlyer(db.Model):
     experience          = db.Column(db.Text)                                     # 12 フライト経験
     leader              = db.Column(db.Text)                                     # 13 引率者名（他校引率）
     visitor_fee         = db.Column(db.Text)                                     # 14 ビジター料金区分
+    volandoo            = db.Column(db.Text)                                     # 16 Volandoo
 
     # ── タイムスタンプ ────────────────────────────────────────────
     updated_at          = db.Column(
@@ -90,6 +91,7 @@ class MemberFlyer(db.Model):
             "experience":           self.experience,
             "leader":               self.leader,
             "visitor_fee":          self.visitor_fee,
+            "volandoo":             self.volandoo,
             "updated_at":           self.updated_at.strftime("%Y-%m-%d %H:%M")
                                     if self.updated_at else None,
         }
@@ -99,7 +101,7 @@ class MemberFlyer(db.Model):
         str_fields = [
             "organization", "reg_no", "license",
             "glider_name", "glider_color",
-            "home_area", "experience", "leader", "visitor_fee",
+            "home_area", "experience", "leader", "visitor_fee", "volandoo",
         ]
         date_fields = ["reglimit_date", "repack_date"]
 

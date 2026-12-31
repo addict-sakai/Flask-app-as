@@ -46,6 +46,12 @@ class Member(db.Model):
     agreement_date   = db.Column(db.Date)                                         # 誓約確認日
     signature_name   = db.Column(db.Text)                                         # 本人署名
 
+    # ── 会員規約の同意 ────────────────────────────────────────────
+    rules_agreed         = db.Column(db.Boolean, nullable=False, default=False)   # 規約確認
+    rules_agreement_date = db.Column(db.Date)                                     # 同意日
+    rules_signature_name = db.Column(db.Text)                                     # 申込者署名
+    rules_guardian_name  = db.Column(db.Text)                                     # 法定代理人署名
+
     # ── 入校情報 ──────────────────────────────────────────────────
     course_find   = db.Column(db.Text)                                            # スクール選択理由
     member_class  = db.Column(db.Text)                                            # 会員クラス
