@@ -1,6 +1,6 @@
 """
 io_flight_routes.py  –  入下山管理 Flask ルート
-FUJIYAMAPGS / FujipSystem
+Mt.FUJI PARAGLIDING / FujipSystem
 
 改定: 2026-03-24
   - /api/io/lookup_by_name  : 氏名（部分一致）で会員候補を返す
@@ -56,6 +56,25 @@ def _fd(d: date | None) -> str | None:
     return d.isoformat() if d else None
 
 
+def _volandoo(flyer: MemberFlyer | None) -> str | None:
+    """Volandooネーム（member_flyers.volandoo）を返す"""
+    return getattr(flyer, "volandoo", None) or None
+
+
+def _volandoo_map(records) -> dict:
+    """入下山レコードの uuid → Volandooネーム の辞書を返す"""
+    uuids = {str(r.uuid) for r in records if r.uuid}
+    if not uuids:
+        return {}
+    rows = (
+        db.session.query(Member.uuid, MemberFlyer)
+        .join(MemberFlyer, MemberFlyer.member_id == Member.id)
+        .filter(Member.uuid.in_(uuids))
+        .all()
+    )
+    return {str(u): _volandoo(f) for u, f in rows}
+
+
 def _record_to_dict(r: IoFlight) -> dict:
     """IoFlight レコードを辞書に変換"""
     return {
@@ -82,6 +101,15 @@ def _record_to_dict(r: IoFlight) -> dict:
         "entrance_fee_paid":   r.entrance_fee_paid,
         "yamachin_confirmed": r.yamachin_confirmed,
     }
+
+
+def _records_to_dicts(records) -> list:
+    """IoFlight レコード一覧を Volandoo 付きの辞書リストに変換"""
+    vmap = _volandoo_map(records)
+    return [
+        {**_record_to_dict(r), "volandoo": vmap.get(str(r.uuid))}
+        for r in records
+    ]
 
 
 def _apply_class_filter(query, class_filter: str):
@@ -113,7 +141,12 @@ def io_index():
         .order_by(IoFlight.in_time)
         .all()
     )
-    return render_template("入下山.html", records=records, today=today)
+    return render_template(
+        "入下山.html",
+        records=records,
+        today=today,
+        volandoo_map=_volandoo_map(records),
+    )
 
 
 # ─────────────────────────────────────────
@@ -254,6 +287,7 @@ def api_lookup():
         "license":        flyer.license       if flyer  else None,
         "glider_name":    flyer.glider_name   if flyer  else None,
         "glider_color":   flyer.glider_color  if flyer  else None,
+        "volandoo":       _volandoo(flyer),
         "repack_date":    _fd(flyer.repack_date) if flyer else None,
         "repack_limit":   _fd(repack_lim),
         "license_status": _check_expiry(flyer.reglimit_date if flyer else None),
@@ -399,7 +433,7 @@ def api_io_daily():
         "total":     total,
         "in_count":  in_count,
         "out_count": out_count,
-        "records":   [_record_to_dict(r) for r in records],
+        "records":   _records_to_dicts(records),
     })
 
 
@@ -596,5 +630,5 @@ def api_io_special():
         "type":    filter_type,
         "period":  period,
         "count":   len(records),
-        "records": [_record_to_dict(r) for r in records],
+        "records": _records_to_dicts(records),
     })

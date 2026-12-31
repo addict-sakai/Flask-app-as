@@ -48,6 +48,37 @@ member_bp = Blueprint("member", __name__)
 
 
 # =========================================
+# 起動時マイグレーション（不足カラムのみ追加）
+# =========================================
+_ADD_COLUMNS = [
+    ("member_flyers", "volandoo",             "TEXT"),
+    ("members",       "rules_agreed",         "BOOLEAN NOT NULL DEFAULT FALSE"),
+    ("members",       "rules_agreement_date", "DATE"),
+    ("members",       "rules_signature_name", "TEXT"),
+    ("members",       "rules_guardian_name",  "TEXT"),
+]
+
+@member_bp.record_once
+def _add_missing_columns(state):
+    with state.app.app_context():
+        try:
+            for table, column, ddl in _ADD_COLUMNS:
+                exists = db.session.execute(text("""
+                    SELECT 1 FROM information_schema.columns
+                    WHERE table_schema = current_schema()
+                      AND table_name = :t AND column_name = :c
+                """), {"t": table, "c": column}).first()
+                if not exists:
+                    db.session.execute(text(
+                        f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {ddl}"
+                    ))
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            print(f"[member_routes] カラム追加に失敗しました: {e}")
+
+
+# =========================================
 # ページルート
 # =========================================
 
@@ -174,6 +205,10 @@ def _member_to_dict(m: Member) -> dict:
         "application_date": fd(m.application_date),
         "agreement_date":   fd(m.agreement_date),
         "signature_name":   m.signature_name,
+        "rules_agreed":         bool(m.rules_agreed),
+        "rules_agreement_date": fd(m.rules_agreement_date),
+        "rules_signature_name": m.rules_signature_name,
+        "rules_guardian_name":  m.rules_guardian_name,
         "course_find":      m.course_find,
         "member_class":     m.member_class,
         "member_status":    m.member_status,
@@ -211,6 +246,7 @@ def _member_to_dict(m: Member) -> dict:
         "experience":         f.experience           if f else None,
         "leader":             f.leader               if f else None,
         "visitor_fee":        f.visitor_fee          if f else None,
+        "volandoo":           f.volandoo             if f else None,
 
         # ── member_courses（現在有効なコース） ───────────────────
         "member_type":       course.member_type  if course else None,
@@ -242,7 +278,7 @@ _CONTACT_FIELDS = [
 _FLYER_STR_FIELDS  = [
     "organization", "reg_no", "license",
     "glider_name", "glider_color", "home_area",
-    "experience", "leader", "visitor_fee",
+    "experience", "leader", "visitor_fee", "volandoo",
 ]
 _FLYER_DATE_FIELDS = ["reglimit_date"]
 
@@ -362,6 +398,10 @@ def _register_member():
             application_date = _parse_date(request.form.get("application_date")),
             agreement_date   = _parse_date(request.form.get("agreement_date")),
             signature_name   = request.form.get("signature_name"),
+            rules_agreed         = request.form.get("rules_agreed") == "1",
+            rules_agreement_date = _parse_date(request.form.get("rules_agreement_date")),
+            rules_signature_name = request.form.get("rules_signature_name") or None,
+            rules_guardian_name  = request.form.get("rules_guardian_name") or None,
             course_find      = request.form.get("course_find"),
             contract         = is_agreed,
             payment_confirmed= False,
@@ -402,6 +442,7 @@ def _register_member():
             experience    = request.form.get("experience"),
             leader        = request.form.get("leader"),
             visitor_fee   = request.form.get("visitor_fee"),
+            volandoo      = request.form.get("volandoo") or None,
         )
         db.session.add(flyer)
 
@@ -426,6 +467,11 @@ def _register_member():
                 changes["course_name"] = course_name_val
             if course_fee_val:
                 changes["course_fee"] = course_fee_val
+            # 移籍申込書の項目
+            for key in ("transfer_school", "transfer_request", "transfer_notes"):
+                val = request.form.get(key, "").strip()
+                if val:
+                    changes[key] = val
             new_app = MemberApplication(
                 member_id        = member.id,
                 application_type = "new_member",
