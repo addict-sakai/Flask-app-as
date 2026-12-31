@@ -1,5 +1,5 @@
 /* =============================================================
-   app_staff_manage.js  rev.13（改定11 2026-07-14）
+   app_staff_manage.js  rev.14（改定12 2026-12-31）
 
    変更点:
      1. レイアウト刷新に伴うUI再設計
@@ -35,6 +35,8 @@
         「期限前/期限切れ」詳細内の氏名クリックを、ページ遷移
         （location.href）からメインエリア埋め込み表示
         （openEmbedFromDetail → toggleEmbedView）に変更。
+    10. 改定12: サイドバー項目のクリックごとに最新データを再読み込み。
+        表示中の項目の再クリックは「閉じる」から「再読み込み」に変更。
    ============================================================= */
 
 "use strict";
@@ -80,7 +82,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   // サイドバー：個人情報管理／請負管理／入下山管理／ツアー状況／
   // 体験管理／体験状況／QRカード作成（メインエリアに埋め込み表示）
   document.querySelectorAll(".staff-nav-btn[data-embed-url]").forEach(btn => {
-    btn.addEventListener("click", () => toggleEmbedView(btn.dataset.embedUrl, btn));
+    btn.addEventListener("click", () => {
+      toggleEmbedView(btn.dataset.embedUrl, btn);
+      loadDashboard();   // 申請・期限バッジも最新化
+    });
   });
 
   // 初期表示（ホーム画面）：体験状況をメインエリアに表示
@@ -135,16 +140,11 @@ function renderBanners() {
 }
 
 // =============================================================
-// サイドバー「各種申請/更新」「期限前/期限切れ」表示トグル
+// サイドバー「各種申請/更新」「期限前/期限切れ」表示
+// クリックのたびに最新データを取得する（再クリック時も再読み込み）
 // =============================================================
-function toggleSideDetail(type) {
+async function toggleSideDetail(type) {
   const detailWrap = document.getElementById("bannerDetail");
-
-  if (_activeBanner === type) {
-    // 同じ項目を再クリック → 閉じる
-    closeSideDetail();
-    return;
-  }
 
   // 埋め込み表示中なら先に閉じる
   if (_embedOpen) closeEmbedView();
@@ -164,12 +164,20 @@ function toggleSideDetail(type) {
   document.getElementById("navApplyBtn").classList.toggle("active",  type === "apply");
   document.getElementById("navExpiryBtn").classList.toggle("active", type === "expiry");
 
+  // クリックのたびに最新データを取得して表示
+  detailWrap.innerHTML = `<p style="text-align:center;color:#999;padding:24px;">読み込み中...</p>`;
+  detailWrap.style.display = "block";
+  _dashData = null;
+  await loadDashboard();
+
+  // 読み込み中に別の項目へ切り替えられた場合は描画しない
+  if (_activeBanner !== type) return;
+
   if (type === "apply") {
     renderApplyDetail(detailWrap);
   } else {
     renderExpiryDetail(detailWrap);
   }
-  detailWrap.style.display = "block";
 }
 
 function closeSideDetail() {
@@ -380,15 +388,11 @@ function toggleCalendarCard() {
 
 // =============================================================
 // サイドバー各項目（個人情報管理・請負管理・入下山管理・ツアー状況・
-// 体験管理・体験状況・QRカード作成）の表示トグル
+// 体験管理・体験状況・QRカード作成）の表示
 // メインエリアに共通iframeで埋め込み表示する
 // =============================================================
 function toggleEmbedView(url, btn) {
-  // 同じ項目を再クリック → 閉じる
-  if (_embedOpen && _embedUrl === url) {
-    closeEmbedView();
-    return;
-  }
+  // 同じ項目の再クリック時も iframe を再読み込みする
 
   // カレンダー表示中なら先に閉じる
   if (_calendarOpen) {
