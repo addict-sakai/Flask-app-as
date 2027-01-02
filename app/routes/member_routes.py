@@ -755,6 +755,7 @@ def apply_update_member(member_id):
             messages.append("ビジターへの変更が完了しました。")
 
             # ★ メール送信（変更通知）
+            from app.routes.member_schedule import _send_course_change_mail  # 循環import回避
             _send_course_change_mail(member, "ビジター")
 
         else:
