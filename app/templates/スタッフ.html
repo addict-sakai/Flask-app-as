@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>スタッフ管理画面</title>
+  <!-- 埋め込み表示（iframe）の中で開かれた場合は、全体をスタッフ管理画面に切り替える（入れ子防止） -->
+  <script>if (window.top !== window.self) window.top.location.replace("/apply_staff_manage");</script>
     <link rel="stylesheet" href="../static/style_common.css">
   <link rel="stylesheet" href="../static/style_staff_manage.css" />
 <script src="/static/app_hide.js"></script>
