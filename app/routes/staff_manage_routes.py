@@ -364,12 +364,16 @@ def _get_update_applications():
     """
     ★ 新規追加
     更新・変更申請（未処理）
-    判定: member_applications.app_status = 'pending'
+    判定: member_applications.app_status = 'pending'（新規申込 new_member を除く）
     """
     try:
         apps = (
             MemberApplication.query
-            .filter_by(app_status='pending')
+            .filter(
+                MemberApplication.app_status == 'pending',
+                # 新規申込は「フライヤー申請（未）」に表示するため除外
+                MemberApplication.application_type != 'new_member',
+            )
             .order_by(MemberApplication.applied_at.desc())
             .all()
         )
@@ -425,7 +429,7 @@ def send_tour_mail():
     リクエストボディ: { from_email, to_email, subject, body }
     """
     try:
-        from app.routes.member_routes import _do_send_mail
+        from app.routes.member_mail_routes import _do_send_mail
         data       = request.get_json(force=True) or {}
         from_email = data.get("from_email", "").strip()
         to_email   = data.get("to_email",   "").strip()
@@ -456,7 +460,7 @@ def send_expiry_alert(member_id):
     リクエストボディ: { from_email, to_email, subject, body }
     """
     try:
-        from app.routes.member_routes import _do_send_mail
+        from app.routes.member_mail_routes import _do_send_mail
         data       = request.get_json(force=True) or {}
         from_email = data.get("from_email", "").strip()
         to_email   = data.get("to_email",   "").strip()
