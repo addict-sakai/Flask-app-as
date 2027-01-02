@@ -3,14 +3,15 @@
  * コース内容の選択肢とコース料金を「設定」から取得する
  * （会員申込書・会員更新 共通）
  *
- *   コース内容 : 「設定」→「その他」→「コース内容」
+ *   コース内容 : 「設定」→「その他」→「コース内容」（会員申込書）
+ *   コース更新 : 「設定」→「その他」→「コース更新」（会員更新）
  *   年会員料金 : 「設定」→「スクール料金」→「年会費」
  *   スクール料金: 「設定」→「スクール料金」→「入校料」
  */
 "use strict";
 window.SchoolCourse = (function () {
   const norm = s => String(s == null ? "" : s).normalize("NFKC").replace(/\s/g, "");
-  const state = { options: [], fees: {} };
+  const state = { options: [], updateOptions: [], fees: {} };
 
   const getJson = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); });
 
@@ -35,6 +36,7 @@ window.SchoolCourse = (function () {
 
     const results = await Promise.allSettled([
       activeValues("その他", "コース内容").then(vals => { state.options = toOptions(vals); }),
+      activeValues("その他", "コース更新").then(vals => { state.updateOptions = toOptions(vals); }),
       loadFee("年会費"),
       loadFee("入校料"),
     ]);
@@ -49,5 +51,5 @@ window.SchoolCourse = (function () {
   }
 
   const ready = load().catch(e => console.error("設定の取得に失敗しました", e));
-  return { ready, options: () => state.options, feeFor };
+  return { ready, options: () => state.options, updateOptions: () => state.updateOptions, feeFor };
 })();

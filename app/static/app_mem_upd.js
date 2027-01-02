@@ -985,9 +985,9 @@ function esc(str) {
   /* ──────────────────────────────────────
      コース内容の選択肢定義
   ────────────────────────────────────── */
-  // 「設定」→「パラ」→「スクールコース」の値をそのまま選択肢にする
+  // 「設定」→「その他」→「コース更新」の値をそのまま選択肢にする
   function buildCourseNameOptions(memberType) {
-    return memberType === "スクール" ? SchoolCourse.options() : [];
+    return memberType === "スクール" ? SchoolCourse.updateOptions() : [];
   }
 
   /* ──────────────────────────────────────

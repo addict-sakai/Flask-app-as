@@ -184,6 +184,17 @@ function syncHamburgerState(isEdit) {
 function showView(id) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   $(id).classList.add("active");
+  // 一覧に戻ったら「申請」からの遷移扱いを終了する
+  if (id === "view-list" && $("fromSource")) $("fromSource").value = "";
+}
+
+/** スタッフ管理の「申請」一覧へ戻る（埋め込み表示中は親画面を切り替え、入れ子にしない） */
+function backToStaffManage() {
+  if (window.parent !== window && typeof window.parent.toggleSideDetail === "function") {
+    window.parent.toggleSideDetail("apply");
+  } else {
+    window.top.location.href = "/apply_staff_manage";
+  }
 }
 
 /* ================================================
@@ -362,6 +373,18 @@ function openNew() {
 /* ================================================
    編集
    ================================================ */
+/** 分類欄に登録済みの分類を表示する（「設定」の分類に無い値は、その会員の表示中だけ選択肢に足す） */
+function setMemberType(type) {
+  const sel = $("f_member_type");
+  sel.querySelectorAll("option[data-extra]").forEach(o => o.remove());
+  if (type && ![...sel.options].some(o => o.value === type)) {
+    const o = new Option(type, type);
+    o.dataset.extra = "1";
+    sel.add(o);
+  }
+  sel.value = type || "";
+}
+
 async function openEdit(id) {
   try {
     const res = await fetch(`/api/members/${id}`);
@@ -391,6 +414,8 @@ async function openEdit(id) {
       const el = $("f_" + f);
       if (el) el.value = (m[f] != null) ? m[f] : "";
     });
+
+    setMemberType(m.member_type);
 
     // 郵便番号：3桁と4桁に分割して表示
     if (m.zip_code) {
@@ -810,7 +835,7 @@ async function saveMember() {
     // 遷移元により戻り先を変える
     const src = $("fromSource") ? $("fromSource").value : "";
     if (src === "flyer" || src === "update_app") {
-      location.href = "/apply_staff_manage";
+      backToStaffManage();
     } else {
       await fetchMembers(getSearchParams());
       showView("view-list");
@@ -826,7 +851,7 @@ async function saveMember() {
 function handleCancel() {
   const src = $("fromSource") ? $("fromSource").value : "";
   if (src === "flyer" || src === "update_app") {
-    location.href = "/apply_staff_manage";
+    backToStaffManage();
   } else {
     clearForm();
     showView("view-list");
@@ -1398,7 +1423,10 @@ document.addEventListener("DOMContentLoaded", () => {
               sel.appendChild(o);
             });
           }
+          // 選択肢の取得より先に会員情報が表示されていた場合も、分類を表示し直す
+          const shownType = $("f_member_type").value || _originalMemberType;
           buildOptions($("f_member_type"), "選択してください");
+          setMemberType(shownType);
           buildOptions($("searchType"),    "すべて");
         });
     })

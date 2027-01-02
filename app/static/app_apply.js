@@ -44,6 +44,13 @@ document.addEventListener("DOMContentLoaded", function () {
   const IS_MEM_A = MODE === "mem_a";
   const IS_VIS   = MODE === "vis";
 
+  // コース内容が「A」の申込はフライヤー情報が不要（会員申込書のみ）
+  function isACourse() {
+    const sel = IS_MEM && el("course_name");
+    const opt = sel && sel.options[sel.selectedIndex];
+    return !!opt && [opt.value, opt.text].some(s => /^A(コース)?$/.test(s.normalize("NFKC").trim()));
+  }
+
   const API_ENDPOINT = IS_MEM ? "/api/apply"
                      : IS_MEM_A ? "/api/apply_a"
                      : "/api/apply_v";
@@ -400,8 +407,19 @@ document.addEventListener("DOMContentLoaded", function () {
       autoFillCourseFee();
     }
 
+    // Aコース選択時は「フライヤー情報」を入力不可にする（入力不可の項目は送信されない）
+    function toggleFlyer() {
+      const off = isACourse(), sec = el("section-flyer");
+      sec.querySelectorAll("input, select").forEach(e => { e.disabled = off; });
+      sec.style.opacity       = off ? "0.4" : "";
+      sec.style.pointerEvents = off ? "none" : "";
+      el("flyerNote").hidden  = !off;
+    }
+
     courseNameSel.addEventListener("change", autoFillCourseFee);
+    courseNameSel.addEventListener("change", toggleFlyer);
     toggleCourse();
+    toggleFlyer();
   }
 
   // ============================================================
@@ -541,7 +559,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!_emergencyPhone)                                    { alert("緊急連絡先の電話番号を入力してください"); return; }
 
       // ── mem / vis 共通チェック（フライヤー情報） ────────────
-      if (IS_MEM || IS_VIS) {
+      if ((IS_MEM && !isACourse()) || IS_VIS) {
         if (!el("organization").value)    { alert("所属団体を選択してください");         return; }
         if (!buildRegNo(el("organization").value)) { alert("フライヤー登録番号を入力してください"); return; }
         // 登録期限：flatpickr の選択値を直接参照して必須チェック
@@ -564,7 +582,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // ── mem 専用チェック（glider_name） ──────────────────────
       if (IS_MEM) {
         const _gliderName = (document.querySelector('[name="glider_name"]') || {value:""}).value.trim();
-        if (!_gliderName) { alert("使用機体を入力してください"); return; }
+        if (!_gliderName && !isACourse()) { alert("使用機体を入力してください"); return; }
         // 会員規約
         if (!el("rules_agreed").checked) { alert("会員規約を最後まで読み、「規約確認」にチェックしてください"); return; }
         if (!el("rules_signature_name").value.trim()) { alert("会員規約の申込者署名を入力してください"); return; }
