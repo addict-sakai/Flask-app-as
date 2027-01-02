@@ -75,6 +75,9 @@ const REQUIRED_FIELDS = [
   "emergency_name", "emergency_phone",
 ];
 
+// コース変更の分類は「スクール」固定（会員更新.html の hidden #member_type）
+const FIXED_MEMBER_TYPE = "スクール";
+
 // コース変更フィールド（申請登録 → スタッフ確認待ち）
 const COURSE_FIELDS = new Set(["member_type", "course_name", "course_fee"]);
 
@@ -533,12 +536,12 @@ function loadForm(data) {
 
   const mtype = data.member_type || "";
   const memberTypeSel = $("member_type");
-  if (memberTypeSel) { memberTypeSel.value = mtype; memberTypeSel.classList.remove("changed"); }
+  if (memberTypeSel) { memberTypeSel.value = FIXED_MEMBER_TYPE; memberTypeSel.classList.remove("changed"); }
   originalData["member_type"] = mtype;
 
   const cname = data.course_name || "";
   const courseNameSel = $("course_name");
-  if (courseNameSel) { courseNameSel.value = cname; courseNameSel.classList.remove("changed"); }
+  if (courseNameSel) { courseNameSel.value = ""; courseNameSel.classList.remove("changed"); }
   originalData["course_name"] = cname;
 
   originalData["reg_no"] = data.reg_no || "";
@@ -691,13 +694,14 @@ function _collectChanges() {
     if (current !== original) infoChanges[key] = current;
   });
 
-  // コース変更欄で選択されている時だけコース変更として扱う
-  // （同じ分類のままコース内容だけ変える場合も member_type を必ず送る）
+  // コース内容を選択した時（または年会員の「更新」時）だけコース変更として扱う
   const newMemberType = getCurrentValue("member_type");
-  if (newMemberType) {
+  const newCourseName = getCurrentValue("course_name");
+  if (newMemberType === "年会員") {
     courseChanges["member_type"] = newMemberType;
-    const newCourseName = getCurrentValue("course_name");
-    if (newMemberType !== "年会員" && newCourseName) courseChanges["course_name"] = newCourseName;
+  } else if (newCourseName) {
+    courseChanges["member_type"] = newMemberType;
+    courseChanges["course_name"] = newCourseName;
   }
 
   // コース変更がある場合、現在表示中の料金を course_fee として追加
@@ -745,11 +749,6 @@ function handleSubmitClick() {
 
   if (!hasCourse && !hasInfo) {
     showToast("変更された項目がありません。いずれかの項目を変更してから申請してください。");
-    return;
-  }
-
-  if (courseChanges["member_type"] === "スクール" && !courseChanges["course_name"]) {
-    showToast("コース内容を選択してください", true);
     return;
   }
 
@@ -974,14 +973,12 @@ function esc(str) {
   ────────────────────────────────────── */
   function formatFee(n) { return "￥" + Number(n).toLocaleString("ja-JP"); }
 
-  // 料金と「スクールコース」の選択肢は app_school_course.js が取得する
+  // コース内容の選択肢と料金は app_school_course.js が取得する
   SchoolCourse.ready.then(() => {
-    if (memberTypeSel && memberTypeSel.value === "スクール") {
-      const keep = courseNameSel.value;
-      updateCourseNameOptions("スクール");
-      courseNameSel.value = keep;
-      if (courseNameSel.selectedIndex < 0) courseNameSel.value = "";
-    }
+    const keep = courseNameSel.value;
+    updateCourseNameOptions(FIXED_MEMBER_TYPE);
+    courseNameSel.value = keep;
+    if (courseNameSel.selectedIndex < 0) courseNameSel.value = "";
     updateCourseFeeDisplay();
   });
 
@@ -997,7 +994,6 @@ function esc(str) {
      DOM参照
   ────────────────────────────────────── */
   const memberTypeSel    = document.getElementById("member_type");
-  const schoolCourseWrap = document.getElementById("schoolCourseWrap");
   const courseFeeDisplay = document.getElementById("courseFeeDisplay");
   const courseFeeAmount  = document.getElementById("courseFeeAmount");
   const courseNameSel    = document.getElementById("course_name");
@@ -1057,22 +1053,7 @@ function esc(str) {
     return el ? (el.dataset.fee || "") : "";
   };
 
-  /* ──────────────────────────────────────
-     コースタイプ変更イベント
-  ────────────────────────────────────── */
-  if (memberTypeSel) {
-    memberTypeSel.addEventListener("change", function () {
-      const val = this.value;
-      updateCourseNameOptions(val);
-      if (val === "冬季会員" || val === "スクール") {
-        schoolCourseWrap.classList.add("visible");
-      } else {
-        schoolCourseWrap.classList.remove("visible");
-        courseNameSel.value = "";
-      }
-      updateCourseFeeDisplay();
-    });
-  }
+  /* コース内容変更イベント */
   if (courseNameSel) {
     courseNameSel.addEventListener("change", function () { updateCourseFeeDisplay(); });
   }
@@ -1270,7 +1251,7 @@ function esc(str) {
     if (waitEl)  waitEl.classList.toggle("hidden", !_renewalPending);
 
     // ★ 改定１２：更新ONの時は member_type セレクトに「年会員」を強制セット
-    // 更新OFFに戻した時は空に戻す（コース変更セレクトの disabled も連動）
+    // 更新OFFに戻した時は「スクール」に戻す（コース変更セレクトの disabled も連動）
     const memberTypeSel = document.getElementById("member_type");
     if (_renewalPending) {
       // コース変更セレクトを無効化し、member_type を「年会員」に固定
@@ -1279,12 +1260,13 @@ function esc(str) {
       }
       if (memberTypeSel) memberTypeSel.value = "年会員";
     } else {
-      // キャンセル：セレクトを再有効化し、member_type を空に戻す
+      // キャンセル：セレクトを再有効化し、member_type を「スクール」に戻す
       if (ccsWrap) {
         ccsWrap.querySelectorAll("select").forEach(s => { s.disabled = false; });
       }
-      if (memberTypeSel) memberTypeSel.value = "";
+      if (memberTypeSel) memberTypeSel.value = FIXED_MEMBER_TYPE;
     }
+    updateCourseFeeDisplay();
 
     const btn = document.getElementById("btnRenewal");
     if (btn) btn.textContent = _renewalPending ? "更新をキャンセル" : "更新";
@@ -1422,10 +1404,9 @@ function esc(str) {
     }
 
     /* コース選択リセット（未選択＝現在のコースのまま申請） */
-    if (memberTypeSel)    { memberTypeSel.value = ""; }
-    if (schoolCourseWrap) { schoolCourseWrap.classList.remove("visible"); }
+    if (memberTypeSel)    { memberTypeSel.value = FIXED_MEMBER_TYPE; }
     if (courseFeeDisplay) { courseFeeDisplay.classList.remove("visible"); }
-    if (courseNameSel)    { courseNameSel.innerHTML = '<option value="">コース内容を選択</option>'; }
+    if (courseNameSel)    { courseNameSel.disabled = false; updateCourseNameOptions(FIXED_MEMBER_TYPE); }
 
     /* 期限切れバッジを更新 */
     updateExpiredBadges();

@@ -1,0 +1,29 @@
+/* 移動教室申込（移動教室.html）  カレンダー部分は style_google.css と同じ見た目 */
+a.btn { text-decoration: none; }
+
+.mc-member { margin: 16px 0 10px; font-size: 18px; font-weight: 700; color: #001a4d; }
+.mc-nav    { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.mc-nav h2 { font-size: 18px; color: #001a4d; }
+.mc-msg    { color: #d63031; min-height: 1.2em; margin: 4px 0; }
+
+.mc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.mc-grid .dow  { text-align: center; font-weight: 700; font-size: 12px; }
+.mc-grid .cell { background: #fff; min-height: 86px; padding: 3px; border: 1px solid #e5e7eb; }
+.mc-grid .cell.today { border: 2px solid #001a4d; }
+.mc-grid .sun { color: #d63031; }
+.mc-grid .sat { color: #2563eb; }
+.mc-grid .ev {
+  display: block; width: 100%; text-align: left; border: 0; cursor: pointer;
+  background: #dbeafe; color: inherit; font: inherit; font-size: 11px;
+  padding: 2px 4px; margin-top: 2px; border-radius: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.mc-detail {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+  padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+.mc-detail h3 { font-size: 16px; margin-bottom: 8px; word-break: break-word; }
+.mc-detail dl { display: grid; grid-template-columns: 3em 1fr; gap: 4px 12px; margin-bottom: 12px; }
+.mc-detail dt { font-size: 12px; font-weight: 600; color: #6b7280; line-height: 1.9; }
+.mc-detail dd { white-space: pre-wrap; word-break: break-word; }

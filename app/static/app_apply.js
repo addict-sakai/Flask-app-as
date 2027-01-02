@@ -351,7 +351,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const fieldCourseFee  = el("field-course-fee");
     const formBodyWrapper = el("form-body-wrapper");
 
-    // 設定（パラ）から料金と「スクールコース」の選択肢を取得
+    // コースタイプは「スクール」固定（hidden）。「設定」からコース内容の選択肢と料金を取得
     SchoolCourse.ready.then(() => {
       if (courseTypeSel.value === "スクール") fillCourseNames();
       autoFillCourseFee();
@@ -401,7 +401,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     courseNameSel.addEventListener("change", autoFillCourseFee);
-    courseTypeSel.addEventListener("change", toggleCourse);
     toggleCourse();
   }
 
@@ -518,9 +517,8 @@ document.addEventListener("DOMContentLoaded", function () {
     el("submitBtn").addEventListener("click", function () {
       const form = el("entryForm");
 
-      // ── mem 専用チェック（最初に実施：form-body-wrapper外のcourse_typeを先に確認） ──
+      // ── mem 専用チェック（最初に実施：form-body-wrapper外のコース内容を先に確認） ──
       if (IS_MEM) {
-        if (!el("course_type").value) { alert("コースタイプを選択してください"); return; }
         if (el("course_type").value === "スクール" && !el("course_name").value) {
           alert(SchoolCourse.options().length
             ? "コース内容を選択してください"
@@ -557,7 +555,7 @@ document.addEventListener("DOMContentLoaded", function () {
           const _repackVal = _repackFp && _repackFp.selectedDates.length > 0 ? _repackFp.selectedDates[0] : null;
           if (!_repackVal) { alert("技能証が B / NP / P / XC の場合、リパック日は必須です"); return; }
         }
-        if (IS_VIS || (el("course_type") && el("course_type").value === "ビジター")) {
+        if (IS_VIS) {   // ビジター料金・フライト経験の入力欄はビジター申込書のみ
           if (!getRadioVal("visitor_fee")) { alert("ビジター料金を選択してください"); return; }
           if (!getRadioVal("experience"))  { alert("フライト経験を選択してください"); return; }
         }

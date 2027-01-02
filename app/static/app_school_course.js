@@ -31,10 +31,10 @@ window.SchoolCourse = (function () {
       if (n) state.fees[itemName] = n;
     };
 
+    const toOptions = vals => vals.map(v => ({ value: v.value, text: v.label || v.value }));
+
     const results = await Promise.allSettled([
-      activeValues("その他", "コース内容").then(vals => {
-        state.options = vals.map(v => ({ value: v.value, text: v.label || v.value }));
-      }),
+      activeValues("その他", "コース内容").then(vals => { state.options = toOptions(vals); }),
       loadFee("年会費"),
       loadFee("入校料"),
     ]);

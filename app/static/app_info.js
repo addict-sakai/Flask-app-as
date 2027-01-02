@@ -318,7 +318,7 @@ function clearForm() {
     if (el.type === "checkbox") el.checked = false;
     else el.value = "";
   });
-  $("f_contract").checked = false;
+  _contractByType = null;
   if ($("f_is_leader")) $("f_is_leader").checked = false;
   if ($("f_instructor_role")) $("f_instructor_role").value = "";
   // 新規申請・コース変更リセット
@@ -403,7 +403,6 @@ async function openEdit(id) {
     }
 
     // チェックボックス
-    $("f_contract").checked = !!m.contract;
     if ($("f_is_leader"))      $("f_is_leader").checked      = !!m.is_leader;
     if ($("f_instructor_role") && m.instructor_role != null)
       $("f_instructor_role").value = m.instructor_role;
@@ -696,7 +695,8 @@ async function saveMember() {
     : null;
 
   payload.reg_no   = $("f_reg_no").value || null;
-  payload.contract        = $("f_contract").checked ? 1 : 0;
+  // 請負判定：分類を変更した時だけ送る（未変更なら登録済みの値を維持）
+  if (_contractByType !== null) payload.contract = _contractByType ? 1 : 0;
   payload.is_leader       = ($("f_is_leader") && $("f_is_leader").checked) ? 1 : 0;
   payload.instructor_role = ($("f_instructor_role") ? $("f_instructor_role").value : "") || null;
   payload.birthday      = $("f_birthday").value || null;
@@ -971,6 +971,8 @@ function initSendInfoModal() {
 let _currentMemberUuid = null;
 // openEdit 時点の member_type（分類変更検出用）
 let _originalMemberType = null;
+// 分類の変更で決まる請負判定（null = 分類の変更なし）
+let _contractByType = null;
 
 /** QRカードモーダルを開く */
 async function openQrCard() {
@@ -1454,7 +1456,7 @@ document.addEventListener("DOMContentLoaded", () => {
   bindRegInputEvents();
 
   $("f_member_type").addEventListener("change", e => {
-    $("f_contract").checked = (e.target.value === "請負");
+    _contractByType = (e.target.value === "請負");
   });
 
   $("f_course_type").addEventListener("change", e => {
