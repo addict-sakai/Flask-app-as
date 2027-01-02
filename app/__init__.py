@@ -1,3 +1,4 @@
+import hashlib
 import os
 from flask import Flask
 from .db import init_db
@@ -35,6 +36,14 @@ def create_app():
     # app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://postgres:1234@localhost:5432/fujiparasystem"
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+    # --- ログイン状態（session）の署名キー
+    # 環境変数 SECRET_KEY が無い場合は DB接続文字列から生成（再起動しても同じ値になる）
+    app.config["SECRET_KEY"] = (
+        os.environ.get("SECRET_KEY")
+        or hashlib.sha256(f"fujiyamapgs:{database_url}".encode()).hexdigest()
+    )
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
     init_db(app)
 
@@ -81,5 +90,9 @@ def create_app():
 
     from .routes.tour_booking_routes import tour_bp
     app.register_blueprint(tour_bp)
+
+    # moving_class_routes（移動教室申込：会員ログイン＋カレンダー閲覧）
+    from .routes.moving_class_routes import moving_class_bp
+    app.register_blueprint(moving_class_bp)
 
     return app
