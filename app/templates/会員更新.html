@@ -25,6 +25,12 @@
     }
     .current-course-name.hidden { display: none; }
 
+    /* 申請できない原因のポップアップ */
+    #errorModal { z-index: 400; }
+    #errorModal .modal-title { color: var(--danger); }
+    .error-list { margin: 0 0 20px; padding-left: 1.4em; font-size: 14px; line-height: 1.9; }
+    .input-error { outline: 2px solid var(--danger) !important; outline-offset: 1px; }
+
     /* フライヤー情報：会員申込書と同じ配置（改定 2026/12/31） */
     @media (max-width: 900px) {
       .form-grid.flyer-grid { grid-template-columns: repeat(2, 1fr); }
@@ -430,6 +436,18 @@
       <div class="modal-actions">
         <button class="btn btn-ghost" id="btnModalCancel">キャンセル</button>
         <button class="btn btn-primary" id="btnConfirm">登　録</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 申請できない原因のポップアップ ══ -->
+  <div class="modal-overlay hidden" id="errorModal" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle">
+    <div class="modal">
+      <h3 class="modal-title" id="errorTitle">⚠ 申請できません</h3>
+      <p class="modal-text">次の内容を確認・修正してから、もう一度「申請」を押してください。</p>
+      <ul class="error-list" id="errorList"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btnErrorClose">閉じて修正する</button>
       </div>
     </div>
   </div>
