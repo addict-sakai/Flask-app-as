@@ -224,6 +224,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btnExit").addEventListener("click", () => { window.history.back(); });
   $("btnModalCancel").addEventListener("click", closeModal);
   $("btnConfirm").addEventListener("click", handleConfirm);
+  $("btnErrorClose").addEventListener("click", closeErrorModal);
 
   $("zip_code").addEventListener("input", e => {
     let v = e.target.value.replace(/[^0-9]/g,"");
@@ -259,6 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") {
       closePassModal();
       closeModal();
+      closeErrorModal();
       closeCandidates();
     }
   });
@@ -666,17 +668,24 @@ function _syncZipHidden() {
 /* =========================================
    必須チェック
    ========================================= */
-function validateRequired() {
-  const org = $("organization").value || "";
-  const builtReg = buildRegNo(org) || "";
-  const errors = [];
+/** 申請できない原因を画面の並び順で集める（field: 修正する入力欄） */
+function collectProblems() {
+  const org      = $("organization").value || "";
+  const regField = org === "JHF" ? "f_reg_jhf1" : org === "JPA" ? "f_reg_jpa" : "organization";
+  const { reglimitExpired, repackExpired } = window.getExpiredStatus();
+  const problems = [];
+
   REQUIRED_FIELDS.forEach(key => {
-    if (key === "reg_no") return;
-    const val = getCurrentValue(key).trim();
-    if (!val) errors.push(FIELD_LABELS[key] || key);
+    if (!getCurrentValue(key).trim()) {
+      const verb = ["organization", "license"].includes(key) ? "選択" : "入力";
+      problems.push({ field: key === "reg_no" ? regField : key, text: `「${FIELD_LABELS[key]}」を${verb}してください` });
+    } else if (key === "reglimit_date" && reglimitExpired) {
+      problems.push({ field: key, text: "「登録期限」が切れています。フライヤー登録を更新し、新しい期限を入力してください" });
+    } else if (key === "repack_date" && repackExpired) {
+      problems.push({ field: key, text: "「リパック日」の有効期限（6か月）が切れています。新しいリパック日を入力してください" });
+    }
   });
-  if (!builtReg) errors.push(FIELD_LABELS["reg_no"]);
-  return errors;
+  return problems;
 }
 
 /* =========================================
@@ -718,43 +727,26 @@ function _collectChanges() {
    ========================================= */
 function handleSubmitClick() {
   if (!currentMemberId) {
-    showToast("先に会員を検索してください", true);
+    showErrorModal([{ text: "先に会員を検索してください" }]);
     return;
   }
 
-  const org = $("organization").value || "";
-  $("reg_no").value = buildRegNo(org) || "";
-
-  if (typeof window.getExpiredStatus === "function") {
-    const { reglimitExpired, repackExpired } = window.getExpiredStatus();
-    if (reglimitExpired) {
-      showToast("フライヤー登録期限が切れています。期限を更新してから申請してください。", true);
-      return;
-    }
-    if (repackExpired) {
-      showToast("リパック期限が切れています。リパック日を更新してから申請してください。", true);
-      return;
-    }
-  }
-
-  const errors = validateRequired();
-  if (errors.length) {
-    showToast("必須項目を入力してください：" + errors.join("、"), true);
-    return;
-  }
+  $("reg_no").value = buildRegNo($("organization").value || "") || "";
 
   const { courseChanges, infoChanges } = _collectChanges();
   const hasCourse = Object.keys(courseChanges).length > 0;
   const hasInfo   = Object.keys(infoChanges).length > 0;
-
-  if (!hasCourse && !hasInfo) {
-    showToast("変更された項目がありません。いずれかの項目を変更してから申請してください。");
-    return;
-  }
+  const problems  = collectProblems();
 
   // ── コース変更申請中はコース変更を受け付けない ──
   if (_pendingCourseApp && hasCourse) {
-    showToast("コース変更申請中のため、コース変更はできません。登録情報の修正のみ可能です。", true);
+    problems.unshift({ field: "course_name", text: "コース変更はすでに申請中です。「コース変更」を「コース内容を選択」に戻してください（登録内容の修正だけなら申請できます）" });
+  }
+  if (!problems.length && !hasCourse && !hasInfo) {
+    problems.push({ text: "変更された項目がありません。変更したい項目を修正してください" });
+  }
+  if (problems.length) {
+    showErrorModal(problems);
     return;
   }
 
@@ -830,7 +822,7 @@ async function _sendChanges(courseChanges, infoChanges) {
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || `ステータス ${res.status}`);
+      throw new Error(err.error || `サーバーでエラーが発生しました（${res.status}）。スタッフへお声がけください`);
     }
 
     const result = await res.json();
@@ -867,7 +859,11 @@ async function _sendChanges(courseChanges, infoChanges) {
     }
 
   } catch (e) {
-    showToast("送信に失敗しました: " + e.message, true);
+    showErrorModal([{
+      text: e instanceof TypeError
+        ? "通信エラーが発生しました。電波の状態を確認し、もう一度「申請」を押してください"
+        : e.message,
+    }]);
   } finally {
     $("btnSubmit").disabled    = false;
     $("btnSubmit").textContent = "申　請";
@@ -925,12 +921,46 @@ async function _loadPendingApplication(memberId) {
 function closeModal() { $("confirmModal").classList.add("hidden"); }
 
 /* =========================================
+   申請できない原因のポップアップ
+   閉じると該当の入力欄を赤枠にし、先頭の欄へ移動する
+   ========================================= */
+let _problemFields = [];
+
+function showErrorModal(problems) {
+  document.querySelectorAll(".input-error").forEach(el => el.classList.remove("input-error"));
+  $("errorList").replaceChildren(...problems.map(p => {
+    const li = document.createElement("li");
+    li.textContent = p.text;
+    return li;
+  }));
+  _problemFields = [...new Set(problems.map(p => p.field).filter(Boolean))].map(id => $(id));
+  _problemFields.forEach(el => {
+    el.classList.add("input-error");
+    const clear = () => el.classList.remove("input-error");
+    el.addEventListener("input",  clear, { once: true });
+    el.addEventListener("change", clear, { once: true });
+  });
+  $("errorModal").classList.remove("hidden");
+  $("btnErrorClose").focus();
+}
+
+function closeErrorModal() {
+  if ($("errorModal").classList.contains("hidden")) return;
+  $("errorModal").classList.add("hidden");
+  const first = _problemFields[0];
+  if (!first) return;
+  first.focus({ preventScroll: true });
+  first.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* =========================================
    トースト
    ========================================= */
 function showToast(message, isError = false) {
   const t = $("toast");
   t.textContent = message;
   t.classList.remove("hidden","error");
+  t.classList.add("show");
   if (isError) t.classList.add("error");
   clearTimeout(t._timer);
   t._timer = setTimeout(() => t.classList.add("hidden"), 3500);
