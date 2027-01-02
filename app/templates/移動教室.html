@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>移動教室申込 | FUJIYAMAPGS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style_common.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style_mem_upd.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style_qrscan.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style_moving_class.css') }}">
+<script src="/static/app_hide.js"></script>
+</head>
+<body>
+
+  <!-- 固定ヘッダー -->
+  <div class="fixed-header">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1 class="page-title">移動教室申込</h1>
+      </div>
+      <div class="page-header-right">
+        <a href="/" class="btn btn-ghost" id="btnExit">終了</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+
+    <!-- ログイン（会員更新と同じ本人確認） -->
+    <section id="searchSection">
+      <div class="search-panel">
+        <p class="search-panel-title">会員ログイン</p>
+
+        <!-- QRボタン ＋ 氏名入力 ＋ 検索ボタン -->
+        <div class="search-bar-row">
+
+          <!-- ① QRコードボタン -->
+          <button type="button" class="btn-qr" id="btnQr">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/>
+              <rect x="14" y="14" width="3" height="3"/><rect x="18" y="14" width="3" height="3"/>
+              <rect x="14" y="18" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/>
+            </svg>
+            QRコード
+          </button>
+
+          <!-- ② 氏名入力 -->
+          <input
+            type="text"
+            id="searchName"
+            class="field-input search-name-input"
+            placeholder="氏名を入力して検索"
+            autocomplete="off"
+          />
+
+          <!-- ③ 検索ボタン -->
+          <button type="button" class="btn btn-ghost" id="btnSearch">検　索</button>
+        </div>
+
+        <p style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">
+          Enterキーでも検索できます
+        </p>
+
+        <!-- 検索エラー -->
+        <div id="searchError" class="search-error hidden"></div>
+
+        <!-- ── 候補リスト（氏名検索結果） ── -->
+        <div id="candidateListWrap" class="candidate-list-wrap hidden">
+          <div class="candidate-list-header">
+            <span class="candidate-list-title">該当する会員を選択してください</span>
+            <button type="button" class="candidate-list-close" id="btnCloseCandidates">✕</button>
+          </div>
+          <div class="candidate-list">
+            <ul id="candidateList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- カレンダー（ログイン後に表示・閲覧のみ） -->
+    <section class="hidden" id="calSection">
+      <p class="mc-member"><span id="memberName"></span> 様</p>
+      <div class="mc-nav">
+        <button type="button" class="btn btn-ghost" id="prev">◀ 前月</button>
+        <h2 id="label"></h2>
+        <button type="button" class="btn btn-ghost" id="next">翌月 ▶</button>
+      </div>
+      <div class="mc-msg" id="msg"></div>
+      <div class="mc-detail hidden" id="detail">
+        <h3 id="dTitle"></h3>
+        <dl>
+          <dt>日時</dt><dd id="dWhen"></dd>
+          <dt>場所</dt><dd id="dPlace"></dd>
+          <dt>説明</dt><dd id="dDesc"></dd>
+        </dl>
+        <button type="button" class="btn btn-ghost" id="dClose">閉じる</button>
+      </div>
+      <div class="mc-grid" id="grid"></div>
+    </section>
+
+  </div><!-- /scroll-area -->
+
+  <!-- ══ PASSコード認証モーダル ══ -->
+  <div class="pass-overlay hidden" id="passOverlay">
+    <div class="pass-modal">
+      <div class="pass-modal-header">
+        <span class="pass-modal-title">本人確認</span>
+        <button type="button" class="pass-modal-close" id="btnPassClose">✕</button>
+      </div>
+      <div class="pass-modal-body">
+        <div class="pass-target-name" id="passTargetName">—</div>
+        <p class="pass-desc">
+          携帯番号の<strong>下4桁</strong>を入力
+        </p>
+        <div class="pass-input-wrap">
+          <input
+            type="tel"
+            id="passInput"
+            class="pass-input"
+            maxlength="4"
+            placeholder="0000"
+            autocomplete="off"
+            inputmode="numeric"
+          />
+        </div>
+        <div id="passError" class="pass-error hidden"></div>
+        <div class="pass-actions">
+          <button type="button" class="btn btn-primary" id="btnPassConfirm">確　認</button>
+          <button type="button" class="btn btn-ghost"   id="btnPassCancel">キャンセル</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- ── QRコードスキャンモーダル ── -->
+<div id="qrscan-overlay" class="qrscan-overlay" onclick="if(event.target===this)QRScanner.close()">
+  <div class="qrscan-modal">
+    <div class="qrscan-header">
+      <span class="qrscan-title">📷 QRコードをかざしてください</span>
+      <button class="qrscan-close" onclick="QRScanner.close()">✕</button>
+    </div>
+    <div class="qrscan-video-wrap" id="qrscan-video-wrap">
+      <video id="qrscan-video" class="qrscan-video" playsinline muted></video>
+      <canvas id="qrscan-canvas" style="position:absolute;visibility:hidden;width:1px;height:1px;"></canvas>
+      <div class="qrscan-frame"><div class="qrscan-frame-inner"></div></div>
+    </div>
+    <div class="qrscan-status" id="qrscan-status">カメラを起動しています…</div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='jsQR.js') }}"></script>
+<script src="{{ url_for('static', filename='app_qr_scan.js') }}"></script>
+<script src="{{ url_for('static', filename='app_moving_class.js') }}"></script>
+</body>
+</html>

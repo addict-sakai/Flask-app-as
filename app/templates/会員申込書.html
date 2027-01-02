@@ -53,17 +53,8 @@
         <h2 class="section-title">コース情報</h2>
         <div class="form-grid">
 
-          <div class="field-group">
-            <label class="field-label required">コースタイプ</label>
-            <select class="field-input" name="course_type" id="course_type">
-              <option value="">選択してください</option>
-              <option value="年会員">年会員</option>
-              <option value="スクール">スクール</option>
-            </select>
-          </div>
-
           <div class="field-group" id="field-course-name">
-            <label class="field-label">コース内容</label>
+            <label class="field-label required">コース内容</label>
             <select class="field-input" name="course_name" id="course_name">
               <option value="">選択</option>
             </select>
@@ -73,6 +64,9 @@
             <label class="field-label">コース料金</label>
             <input type="text" class="field-input" name="course_fee" id="course_fee" inputmode="numeric">
           </div>
+
+          <!-- コースタイプ：「スクール」固定（非表示） -->
+          <input type="hidden" name="course_type" id="course_type" value="スクール">
 
         </div>
       </div>

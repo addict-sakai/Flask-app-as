@@ -163,17 +163,8 @@
           <div class="course-change-row">
             <span class="course-change-label">コース変更</span>
             <div class="course-select-wrap">
-              <!-- コースタイプ -->
-              <select class="field-input" id="member_type" name="member_type" style="width:160px;">
-                <option value="">選択してください</option>
-                <option value="年会員">年会員</option>
-                <option value="冬季会員">冬季会員</option>
-                <option value="スクール">スクール</option>
-              </select>
-
-              <!-- 冬季会員・スクール選択時のコース内容 -->
-              <div class="school-course-wrap" id="schoolCourseWrap">
-                <span class="school-course-arrow">▶</span>
+              <!-- コース内容 -->
+              <div class="school-course-wrap visible" id="schoolCourseWrap">
                 <select class="field-input" id="course_name" name="course_name" style="width:210px;">
                   <option value="">コース内容を選択</option>
                 </select>
@@ -184,6 +175,9 @@
                 <span class="course-fee-amount" id="courseFeeAmount"></span>
                 <span class="course-fee-note">※入金後に変更になります</span>
               </div>
+
+              <!-- コース変更：「スクール」固定（非表示） -->
+              <input type="hidden" id="member_type" name="member_type" value="スクール">
             </div>
           <!-- コース変更注意事項 -->
           <div class="course-notes">
